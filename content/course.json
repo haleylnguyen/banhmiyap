@@ -219,7 +219,7 @@
        "kind": "learn",
        "data": {
         "vi": "Hẹn gặp lại.",
-        "en": "See you again.",
+        "en": "See you later.",
         "speaker": "lan",
         "part": 1
        }
@@ -234,7 +234,7 @@
         },
         "en": "Yes (polite).",
         "speaker": "lan",
-        "note_en": "'Vâng' is the classic polite yes in the North; the Centre and South say 'dạ'. 'Dạ' is understood everywhere.",
+        "note_en": "'Vâng' is the classic polite yes in the North; Central and Southern Vietnam say 'dạ'. 'Dạ' is understood everywhere.",
         "note_vi": "'Vâng' là tiếng 'có' lễ phép của miền Bắc; miền Trung và miền Nam nói 'dạ'. Nói 'dạ' thì ở đâu cũng hiểu.",
         "part": 1
        }
@@ -342,7 +342,7 @@
            "central": "Dạ, hẹn gặp lại anh!",
            "south": "Dạ, hẹn gặp lại anh!"
           },
-          "en": "Okay, see you again!"
+          "en": "Okay, see you later!"
          },
          {
           "speaker": "minh",
@@ -470,7 +470,7 @@
        "kind": "speak",
        "data": {
         "vi": "Hẹn gặp lại.",
-        "en": "See you again.",
+        "en": "See you later.",
         "speaker": "lan",
         "part": 3
        }
@@ -525,7 +525,7 @@
       {
        "kind": "build",
        "data": {
-        "en": "See you again!",
+        "en": "See you later!",
         "vi": "Hẹn gặp lại!",
         "extra": [
          "tạm",
@@ -1302,9 +1302,9 @@
         "vi": "Tôi tên là Lan.",
         "speaker": "lan",
         "options": [
-         "What's your family name?",
+         "What's your last name?",
          "My name is Lan.",
-         "My family name is Nguyễn."
+         "My last name is Nguyễn."
         ],
         "answer": 1,
         "part": 1
@@ -1368,7 +1368,7 @@
          "central": "Họ của bạn là chi?",
          "south": "Họ của bạn là gì?"
         },
-        "en": "What's your family name?",
+        "en": "What's your last name?",
         "speaker": "lan",
         "part": 1
        }
@@ -1383,7 +1383,7 @@
         },
         "speaker": "lan",
         "options": [
-         "What's your family name?",
+         "What's your last name?",
          "Me too.",
          "My name is Lan."
         ],
@@ -1395,7 +1395,7 @@
        "kind": "learn",
        "data": {
         "vi": "Họ của tôi là Nguyễn.",
-        "en": "My family name is Nguyễn.",
+        "en": "My last name is Nguyễn.",
         "speaker": "minh",
         "part": 1
        }
@@ -1443,7 +1443,7 @@
        "kind": "learn",
        "data": {
         "vi": "Tôi là sinh viên.",
-        "en": "I'm a (university) student.",
+        "en": "I'm a (college) student.",
         "speaker": "nam",
         "part": 1
        }
@@ -1454,8 +1454,8 @@
         "vi": "Tôi là sinh viên.",
         "speaker": "nam",
         "options": [
-         "What's your family name?",
-         "I'm a (university) student.",
+         "What's your last name?",
+         "I'm a (college) student.",
          "And you?"
         ],
         "answer": 1,
@@ -1722,7 +1722,7 @@
       {
        "kind": "pick_vi",
        "data": {
-        "en": "What's your family name?",
+        "en": "What's your last name?",
         "speaker": "lan",
         "options": [
          {
@@ -1872,7 +1872,7 @@
      "code": "A1-2.2",
      "title_en": "Where are you off to?",
      "title_vi": "Đi đâu đấy?",
-     "intro_en": "Hear how North, Centre and South say the same friendly question.",
+     "intro_en": "Hear how people in the North, Central, and South regions ask the same friendly question.",
      "intro_vi": "Nghe ba miền nói cùng một câu hỏi thân mật.",
      "xp": 30,
      "exercises": [
@@ -2369,7 +2369,7 @@
       {
        "kind": "roleplay",
        "data": {
-        "scenario_en": "Your elderly neighbour greets you as you leave home.",
+        "scenario_en": "Your elderly neighbor greets you as you leave home.",
         "scenario_vi": "Bà hàng xóm chào bạn khi bạn ra khỏi nhà.",
         "me": "lan",
         "turns": [
@@ -2417,7 +2417,7 @@
       {
        "kind": "culture_quiz",
        "data": {
-        "q_en": "A neighbour asks 'Đi đâu đấy?'. What is it, usually?",
+        "q_en": "A neighbor asks 'Đi đâu đấy?'. What is it, usually?",
         "q_vi": "Hàng xóm hỏi 'Đi đâu đấy?'. Câu này thường là gì?",
         "options": [
          {
@@ -2444,7 +2444,7 @@
       "emoji": "🗺️",
       "title_en": "Three regions, one language",
       "title_vi": "Ba miền, một tiếng nói",
-      "body_en": "The North (Hà Nội), the Centre (Huế, Đà Nẵng) and the South (Sài Gòn) each have their own accent and some of their own words, yet everyone understands each other. Pick the accent you want to hear in your Profile.",
+      "body_en": "The North (Hà Nội), Central Vietnam (Huế, Đà Nẵng) and the South (Sài Gòn) each have their own accent and some of their own words, yet everyone understands each other. Pick the accent you want to hear in your Profile.",
       "body_vi": "Miền Bắc (Hà Nội), miền Trung (Huế, Đà Nẵng) và miền Nam (Sài Gòn) có giọng và một số từ riêng, nhưng ai cũng hiểu nhau. Bạn chọn giọng muốn nghe trong trang Hồ sơ.",
       "stamp": "Đà Nẵng"
      }
@@ -3100,7 +3100,7 @@
         },
         "en": "ten thousand đồng",
         "speaker": "lan",
-        "note_en": "Thousand is 'nghìn' in the North and 'ngàn' in the Centre and South.",
+        "note_en": "Thousand is 'nghìn' in the North and 'ngàn' in Central and Southern Vietnam.",
         "note_vi": "Miền Bắc nói 'nghìn', miền Trung và miền Nam nói 'ngàn'.",
         "part": 1
        }
@@ -3147,7 +3147,7 @@
         },
         "en": "Too expensive!",
         "speaker": "lan",
-        "note_en": "Expensive is 'đắt' in the North and 'mắc' in the Centre and South.",
+        "note_en": "Expensive is 'đắt' in the North and 'mắc' in Central and Southern Vietnam.",
         "note_vi": "Miền Bắc nói 'đắt', miền Trung và miền Nam nói 'mắc'.",
         "part": 1
        }
@@ -3179,7 +3179,7 @@
        "kind": "learn",
        "data": {
         "vi": "Bớt cho tôi một chút.",
-        "en": "Give me a little discount.",
+        "en": "Can you give me a little discount?",
         "speaker": "lan",
         "part": 1
        }
@@ -3220,7 +3220,7 @@
         },
         "en": "A kilo of oranges, please.",
         "speaker": "lan",
-        "note_en": "A kilo is 'cân' in the North and 'ký' in the Centre and South.",
+        "note_en": "A kilo is 'cân' in the North and 'ký' in Central and Southern Vietnam.",
         "note_vi": "Miền Bắc nói 'cân', miền Trung và miền Nam nói 'ký'.",
         "part": 1
        }
@@ -3279,7 +3279,7 @@
            "central": "Mắc quá! Bớt cho cháu một chút đi cô.",
            "south": "Mắc quá! Bớt cho cháu một chút đi cô."
           },
-          "en": "Too expensive! Give me a little discount."
+          "en": "Too expensive! Can you give me a little discount?"
          },
          {
           "speaker": "ba-hoa",
@@ -3407,7 +3407,7 @@
        "kind": "speak",
        "data": {
         "vi": "Bớt cho tôi một chút.",
-        "en": "Give me a little discount.",
+        "en": "Can you give me a little discount?",
         "speaker": "lan",
         "part": 3
        }
@@ -3454,7 +3454,7 @@
       {
        "kind": "build",
        "data": {
-        "en": "Give me a little discount.",
+        "en": "Can you give me a little discount?",
         "vi": "Bớt cho tôi một chút.",
         "extra": [
          "nhiêu",
@@ -3696,7 +3696,7 @@
       "emoji": "🛍️",
       "title_en": "Chợ — the market",
       "title_vi": "Chợ",
-      "body_en": "Every neighbourhood has a chợ, from huge Bến Thành in Sài Gòn to tiny morning street markets. Go early for the freshest food, greet the sellers, and remember: many prices are in thousands, so '20' usually means 20,000 đồng.",
+      "body_en": "Every neighborhood has a chợ, from huge Bến Thành in Sài Gòn to tiny morning street markets. Go early for the freshest food, greet the sellers, and remember: many prices are in thousands, so '20' usually means 20,000 đồng.",
       "body_vi": "Khu nào cũng có chợ, từ chợ Bến Thành ở Sài Gòn đến chợ cóc buổi sáng. Đi sớm để mua đồ tươi, chào người bán, và nhớ rằng giá thường tính theo nghìn: '20' thường là 20.000 đồng.",
       "stamp": "Chợ Bến Thành"
      }
@@ -3763,7 +3763,7 @@
         },
         "en": "One bowl of phở, please.",
         "speaker": "lan",
-        "note_en": "A big bowl is 'bát' in the North and 'tô' in the Centre and South.",
+        "note_en": "A big bowl is 'bát' in the North and 'tô' in Central and Southern Vietnam.",
         "note_vi": "Bát lớn: miền Bắc gọi là 'bát', miền Trung và miền Nam gọi là 'tô'.",
         "part": 1
        }
@@ -3778,7 +3778,7 @@
         },
         "en": "One bánh mì, please.",
         "speaker": "minh",
-        "note_en": "A loaf is 'cái' in the North and 'ổ' in the Centre and South.",
+        "note_en": "A loaf is 'cái' in the North and 'ổ' in Central and Southern Vietnam.",
         "note_vi": "Miền Bắc nói 'cái bánh mì', miền Trung và miền Nam nói 'ổ bánh mì'.",
         "part": 1
        }
@@ -4287,7 +4287,7 @@
          }
         ],
         "answer": 0,
-        "explain_en": "The baguette arrived with the French in the 1800s. Vietnamese bakers made it lighter and crispier and filled it with pâté, cold cuts, pickles, herbs and chilli.",
+        "explain_en": "The baguette arrived with the French in the 1800s. Vietnamese bakers made it lighter and crispier and filled it with pâté, cold cuts, pickles, herbs and chili.",
         "explain_vi": "Bánh mì theo người Pháp vào Việt Nam từ thế kỷ 19. Thợ làm bánh Việt làm ổ bánh nhẹ và giòn hơn, kẹp pa-tê, chả, đồ chua, rau thơm và ớt.",
         "part": 5
        }
@@ -4297,7 +4297,7 @@
       "emoji": "🥖",
       "title_en": "A sandwich with a story",
       "title_vi": "Ổ bánh mì có câu chuyện",
-      "body_en": "Bánh mì began as French bread and became completely Vietnamese: a crackly crust, a soft inside, and fillings that change from street to street. Sài Gòn has its stacked classics; Hội An's bánh mì shops draw queues every day. My talking bánh mì says: chew slowly, talk lots!",
+      "body_en": "Bánh mì began as French bread and became completely Vietnamese: a crackly crust, a soft inside, and fillings that change from street to street. Sài Gòn has its stacked classics; Hội An's bánh mì shops draw lines every day. My talking bánh mì says: chew slowly, talk lots!",
       "body_vi": "Bánh mì bắt nguồn từ bánh mì Pháp rồi trở thành món hoàn toàn Việt: vỏ giòn rụm, ruột mềm, nhân thay đổi theo từng góc phố. Sài Gòn có ổ bánh mì đầy ắp nhân; bánh mì Hội An ngày nào cũng có người xếp hàng. Ổ bánh mì biết nói của mình nhắn: nhai chậm, nói nhiều!",
       "stamp": "Hội An"
      }
@@ -4362,7 +4362,7 @@
         },
         "en": "a glass of iced tea",
         "speaker": "minh",
-        "note_en": "A glass or cup is 'cốc' in the North and 'ly' in the Centre and South.",
+        "note_en": "A glass or cup is 'cốc' in the North and 'ly' in Central and Southern Vietnam.",
         "note_vi": "Miền Bắc gọi là 'cốc', miền Trung và miền Nam gọi là 'ly'.",
         "part": 1
        }
@@ -4397,7 +4397,7 @@
        "kind": "learn",
        "data": {
         "vi": "ít đá",
-        "en": "less ice",
+        "en": "light ice",
         "speaker": "lan",
         "part": 1
        }
@@ -4408,8 +4408,8 @@
         "vi": "ít đá",
         "speaker": "lan",
         "options": [
-         "to take away",
-         "less ice",
+         "to go",
+         "light ice",
          "More ice, please."
         ],
         "answer": 1,
@@ -4459,7 +4459,7 @@
        "kind": "learn",
        "data": {
         "vi": "mang đi",
-        "en": "to take away",
+        "en": "to go",
         "speaker": "lan",
         "part": 1
        }
@@ -4517,7 +4517,7 @@
            "central": "Cho mình một cà phê sữa đá, ít đá nghe.",
            "south": "Cho mình một cà phê sữa đá, ít đá nha."
           },
-          "en": "An iced milk coffee, less ice, please."
+          "en": "An iced coffee with milk, light ice, please."
          },
          {
           "speaker": "nam",
@@ -4527,7 +4527,7 @@
          {
           "speaker": "lan",
           "vi": "Dạ. Uống ở đây hay mang đi?",
-          "en": "Okay. For here or to take away?"
+          "en": "Okay. For here or to go?"
          },
          {
           "speaker": "mai",
@@ -4914,7 +4914,7 @@
    "emoji": "👨‍👩‍👧",
    "title_en": "Family",
    "title_vi": "Gia đình",
-   "description_en": "Mum, dad and grandparents — in three regional flavours.",
+   "description_en": "Mom, dad and grandparents — in three regional flavors.",
    "description_vi": "Bố mẹ, ông bà — theo cách gọi của ba miền.",
    "level": "A1",
    "code": "A1-5",
@@ -4938,7 +4938,7 @@
         },
         "en": "dad",
         "speaker": "minh",
-        "note_en": "Dad is 'bố' in the North and 'ba' in the Centre and South.",
+        "note_en": "Dad is 'bố' in the North and 'ba' in Central and Southern Vietnam.",
         "note_vi": "Miền Bắc gọi là 'bố', miền Trung và miền Nam gọi là 'ba'.",
         "part": 1
        }
@@ -4951,9 +4951,9 @@
          "central": "mạ",
          "south": "má"
         },
-        "en": "mum",
+        "en": "mom",
         "speaker": "mai",
-        "note_en": "Mum is 'mẹ' in the North, 'mạ' in parts of the Centre and 'má' in the South.",
+        "note_en": "Mom is 'mẹ' in the North, 'mạ' in parts of Central Vietnam and 'má' in the South.",
         "note_vi": "Miền Bắc gọi 'mẹ', một số vùng miền Trung gọi 'mạ', miền Nam gọi 'má'.",
         "part": 1
        }
@@ -4969,7 +4969,7 @@
         "speaker": "mai",
         "options": [
          "older sister",
-         "mum",
+         "mom",
          "younger sister"
         ],
         "answer": 1,
@@ -5037,7 +5037,7 @@
         "options": [
          "younger sister",
          "older sister",
-         "This is my mum."
+         "This is my mom."
         ],
         "answer": 0,
         "part": 1
@@ -5051,7 +5051,7 @@
          "central": "Đây là mạ tôi.",
          "south": "Đây là má tôi."
         },
-        "en": "This is my mum.",
+        "en": "This is my mom.",
         "speaker": "mai",
         "part": 1
        }
@@ -5239,7 +5239,7 @@
          "central": "Đây là mạ tôi.",
          "south": "Đây là má tôi."
         },
-        "en": "This is my mum.",
+        "en": "This is my mom.",
         "speaker": "mai",
         "part": 3
        }
@@ -5274,7 +5274,7 @@
       {
        "kind": "build",
        "data": {
-        "en": "This is my mum.",
+        "en": "This is my mom.",
         "vi": {
          "north": "Đây là mẹ tôi.",
          "central": "Đây là mạ tôi.",
@@ -5352,7 +5352,7 @@
       {
        "kind": "pick_vi",
        "data": {
-        "en": "mum",
+        "en": "mom",
         "speaker": "mai",
         "options": [
          {
@@ -5625,7 +5625,7 @@
         },
         "en": "sticky rice cake",
         "speaker": "mai",
-        "note_en": "The North makes square bánh chưng; the Centre and South roll log-shaped bánh tét.",
+        "note_en": "The North makes square bánh chưng; Central and Southern Vietnam roll log-shaped bánh tét.",
         "note_vi": "Miền Bắc gói bánh chưng vuông; miền Trung và miền Nam gói bánh tét dài.",
         "part": 1
        }
@@ -5656,7 +5656,7 @@
          "central": "hoa mai",
          "south": "hoa mai"
         },
-        "en": "Tết blossom (peach in the North, yellow apricot in the Centre and South)",
+        "en": "Tết blossom (peach in the North, yellow apricot in Central and Southern Vietnam)",
         "speaker": "lan",
         "part": 1
        }
@@ -5967,7 +5967,7 @@
       {
        "kind": "pick_vi",
        "data": {
-        "en": "Tết blossom (peach in the North, yellow apricot in the Centre and South)",
+        "en": "Tết blossom (peach in the North, yellow apricot in Central and Southern Vietnam)",
         "speaker": "lan",
         "options": [
          "An khang thịnh vượng!",
@@ -6197,7 +6197,7 @@
         },
         "en": "Turn left.",
         "speaker": "minh",
-        "note_en": "'Turn' is 'rẽ' in the North; the Centre and South say 'quẹo'.",
+        "note_en": "'Turn' is 'rẽ' in the North; Central and Southern Vietnam say 'quẹo'.",
         "note_vi": "Miền Bắc nói 'rẽ', miền Trung và miền Nam nói 'quẹo'.",
         "part": 1
        }
@@ -6240,7 +6240,7 @@
        "kind": "learn",
        "data": {
         "vi": "ở ngã tư",
-        "en": "at the crossroads",
+        "en": "at the intersection",
         "speaker": "lan",
         "part": 1
        }
@@ -6252,7 +6252,7 @@
         "speaker": "lan",
         "options": [
          "Is it far?",
-         "at the crossroads",
+         "at the intersection",
          "Turn left."
         ],
         "answer": 1,
@@ -6343,7 +6343,7 @@
            "central": "Cháu chào bà! Cho cháu hỏi, bưu điện ở mô ạ?",
            "south": "Cháu chào bà! Cho cháu hỏi, bưu điện ở đâu ạ?"
           },
-          "en": "Hello! May I ask where the post office is?"
+          "en": "Excuse me! Could you tell me where the post office is?"
          },
          {
           "speaker": "ba-hoa",
@@ -6352,7 +6352,7 @@
            "central": "Cháu đi thẳng đường ni, đến ngã tư thì quẹo trái.",
            "south": "Con đi thẳng đường này, tới ngã tư thì quẹo trái."
           },
-          "en": "Go straight along this street, then turn left at the crossroads."
+          "en": "Go straight down this street, then turn left at the intersection."
          },
          {
           "speaker": "nam",
@@ -6745,7 +6745,7 @@
       "emoji": "🏘️",
       "title_en": "Ngõ, kiệt, hẻm",
       "title_vi": "Ngõ, kiệt, hẻm",
-      "body_en": "Much of city life happens in alleys too narrow for cars: kids play, neighbours chat, and street food carts roll by. The same alley is a 'ngõ' in Hà Nội, a 'kiệt' in Huế and Đà Nẵng and a 'hẻm' in Sài Gòn — and the best phở is often hidden at the end of one.",
+      "body_en": "Much of city life happens in alleys too narrow for cars: kids play, neighbors chat, and street food carts roll by. The same alley is a 'ngõ' in Hà Nội, a 'kiệt' in Huế and Đà Nẵng and a 'hẻm' in Sài Gòn — and the best phở is often hidden at the end of one.",
       "body_vi": "Nhiều sinh hoạt của thành phố diễn ra trong những con đường nhỏ xe hơi không vào được: trẻ con chơi đùa, hàng xóm trò chuyện, xe hàng rong đi qua. Hà Nội gọi là 'ngõ', Huế và Đà Nẵng gọi là 'kiệt', Sài Gòn gọi là 'hẻm' — và quán phở ngon nhất thường nằm cuối một con hẻm như thế.",
       "stamp": "Phố cổ Hà Nội"
      }
@@ -6814,7 +6814,7 @@
        "kind": "learn",
        "data": {
         "vi": "Mình đã ăn hải sản, vui lắm.",
-        "en": "I ate seafood — it was great fun.",
+        "en": "I ate seafood — it was so much fun.",
         "speaker": "mai",
         "part": 1
        }
@@ -6823,7 +6823,7 @@
        "kind": "learn",
        "data": {
         "vi": "Mình vừa mới về tối qua.",
-        "en": "I only just got back last night.",
+        "en": "I just got back last night.",
         "speaker": "nam",
         "note_en": "'Vừa mới' = just (a moment ago).",
         "note_vi": "'Vừa mới' nghĩa là mới xảy ra gần đây.",
@@ -6847,7 +6847,7 @@
        "kind": "learn",
        "data": {
         "vi": "Hồi đó trời mưa to lắm.",
-        "en": "It was raining hard back then.",
+        "en": "It was pouring at the time.",
         "speaker": "mai",
         "part": 1
        }
@@ -6885,7 +6885,7 @@
         },
         "en": "We went by motorbike.",
         "speaker": "nam",
-        "note_en": "'We' (friends) is 'bọn mình' in the North and 'tụi mình' in the Centre and South.",
+        "note_en": "'We' (friends) is 'bọn mình' in the North and 'tụi mình' in Central and Southern Vietnam.",
         "note_vi": "Miền Bắc nói 'bọn mình', miền Trung và miền Nam nói 'tụi mình'.",
         "part": 1
        }
@@ -6954,7 +6954,7 @@
         "options": [
          "Tiring but fun.",
          "Come with us next time!",
-         "It was raining hard back then."
+         "It was pouring at the time."
         ],
         "answer": 1,
         "part": 1
@@ -6992,12 +6992,12 @@
            "central": "Vui lắm! Tụi mình đã tắm biển và ăn hải sản.",
            "south": "Vui lắm! Tụi mình đã tắm biển và ăn hải sản."
           },
-          "en": "Great fun! We swam in the sea and ate seafood."
+          "en": "So much fun! We swam in the ocean and ate seafood."
          },
          {
           "speaker": "mai",
           "vi": "Nhưng hôm chủ nhật trời mưa to quá.",
-          "en": "But on Sunday it poured with rain."
+          "en": "But on Sunday it poured."
          },
          {
           "speaker": "nam",
@@ -7006,7 +7006,7 @@
            "central": "Tiếc rứa!",
            "south": "Tiếc vậy!"
           },
-          "en": "What a shame!"
+          "en": "That's too bad!"
          },
          {
           "speaker": "mai",
@@ -7015,7 +7015,7 @@
            "central": "Ừ, mình vừa mới về tối qua, mệt nhưng vui. Lần sau đi cùng nghe!",
            "south": "Ừ, mình vừa mới về tối qua, mệt nhưng vui. Lần sau đi cùng nha!"
           },
-          "en": "Yeah, I only got back last night — tiring but fun. Come with us next time!"
+          "en": "Yeah, I just got back last night — tiring but fun. Come with us next time!"
          }
         ],
         "part": 2
@@ -7103,7 +7103,7 @@
        "kind": "speak",
        "data": {
         "vi": "Mình vừa mới về tối qua.",
-        "en": "I only just got back last night.",
+        "en": "I just got back last night.",
         "speaker": "nam",
         "part": 3
        }
@@ -7146,7 +7146,7 @@
       {
        "kind": "build",
        "data": {
-        "en": "I only just got back last night.",
+        "en": "I just got back last night.",
         "vi": "Mình vừa mới về tối qua.",
         "extra": [
          "sẽ",
@@ -7207,7 +7207,7 @@
       {
        "kind": "pick_vi",
        "data": {
-        "en": "I ate seafood — it was great fun.",
+        "en": "I ate seafood — it was so much fun.",
         "speaker": "mai",
         "options": [
          {
@@ -7225,7 +7225,7 @@
       {
        "kind": "pick_vi",
        "data": {
-        "en": "It was raining hard back then.",
+        "en": "It was pouring at the time.",
         "speaker": "mai",
         "options": [
          "Mệt nhưng vui.",
@@ -7342,7 +7342,7 @@
       {
        "kind": "culture_quiz",
        "data": {
-        "q_en": "Vũng Tàu is a favourite weekend beach trip from…",
+        "q_en": "Vũng Tàu is a favorite weekend beach trip from…",
         "q_vi": "Vũng Tàu là nơi đi biển cuối tuần quen thuộc của người…",
         "options": [
          {
@@ -7398,7 +7398,7 @@
        "kind": "learn",
        "data": {
         "vi": "Theo mình thì kế hoạch này ổn.",
-        "en": "In my view, this plan is fine.",
+        "en": "In my opinion, this plan works.",
         "speaker": "lan",
         "note_en": "'Thì' links the topic to what you say about it — very common in speech.",
         "note_vi": "'Thì' nối chủ đề với điều mình nói về nó — rất hay dùng khi nói.",
@@ -7420,9 +7420,9 @@
         "vi": "Mình đồng ý một phần, nhưng mà…",
         "speaker": "minh",
         "options": [
-         "May I add a point?",
+         "Can I add something?",
          "I partly agree, but…",
-         "What's more, the cost is low too."
+         "On top of that, it's cheap too."
         ],
         "answer": 1,
         "part": 1
@@ -7441,7 +7441,7 @@
        "kind": "learn",
        "data": {
         "vi": "Hơn nữa, chi phí cũng thấp.",
-        "en": "What's more, the cost is low too.",
+        "en": "On top of that, it's cheap too.",
         "speaker": "minh",
         "part": 1
        }
@@ -7536,7 +7536,7 @@
        "kind": "learn",
        "data": {
         "vi": "Mình xin phép nói thêm một ý.",
-        "en": "May I add a point?",
+        "en": "Can I add something?",
         "speaker": "lan",
         "part": 1
        }
@@ -7557,7 +7557,7 @@
         "speaker": "minh",
         "options": [
          "I partly agree, but…",
-         "What's more, the cost is low too.",
+         "On top of that, it's cheap too.",
          "In short…"
         ],
         "answer": 2,
@@ -7602,12 +7602,12 @@
          {
           "speaker": "lan",
           "vi": "Em xin phép nói thêm một ý: bán online thì chi phí thấp hơn.",
-          "en": "May I add a point: selling online costs less."
+          "en": "Can I add something? Selling online costs less."
          },
          {
           "speaker": "ong-hung",
           "vi": "Tóm lại là mình thử bán online ba tháng trước. Mọi người đồng ý không?",
-          "en": "So: we try selling online for three months first. Everyone agree?"
+          "en": "So we'll try selling online for three months first. Does everyone agree?"
          }
         ],
         "part": 2
@@ -7686,7 +7686,7 @@
        "kind": "speak",
        "data": {
         "vi": "Theo mình thì kế hoạch này ổn.",
-        "en": "In my view, this plan is fine.",
+        "en": "In my opinion, this plan works.",
         "speaker": "lan",
         "part": 3
        }
@@ -7713,7 +7713,7 @@
        "kind": "speak",
        "data": {
         "vi": "Mình xin phép nói thêm một ý.",
-        "en": "May I add a point?",
+        "en": "Can I add something?",
         "speaker": "lan",
         "part": 3
        }
@@ -7721,7 +7721,7 @@
       {
        "kind": "build",
        "data": {
-        "en": "In my view, this plan is fine.",
+        "en": "In my opinion, this plan works.",
         "vi": "Theo mình thì kế hoạch này ổn.",
         "extra": [
          "không",
@@ -7747,7 +7747,7 @@
       {
        "kind": "build",
        "data": {
-        "en": "May I add a point?",
+        "en": "Can I add something?",
         "vi": "Mình xin phép nói thêm một ý.",
         "extra": [
          "bớt",
@@ -7773,7 +7773,7 @@
       {
        "kind": "pick_vi",
        "data": {
-        "en": "What's more, the cost is low too.",
+        "en": "On top of that, it's cheap too.",
         "speaker": "minh",
         "options": [
          "Hơn nữa, chi phí cũng thấp.",
@@ -8177,12 +8177,12 @@
          {
           "speaker": "ba-hoa",
           "vi": "Bà nghĩ một nghề cho chín còn hơn chín nghề.",
-          "en": "I think mastering one trade beats dabbling in nine."
+          "en": "I think it's better to master one trade than dabble in nine."
          },
          {
           "speaker": "nam",
           "vi": "Cháu sợ đến lúc nhận ra thì đã muộn.",
-          "en": "I'm afraid that by the time I realise, it'll be too late."
+          "en": "I'm afraid that by the time I realize, it'll be too late."
          },
          {
           "speaker": "ba-hoa",
@@ -8713,7 +8713,7 @@
            "central": "Cảm ơn em. Lâu lắm rồi thầy mới gặp lại lớp mình.",
            "south": "Cám ơn em. Lâu lắm rồi thầy mới gặp lại lớp mình."
           },
-          "en": "Thank you. It's been so long since I saw our class."
+          "en": "Thank you. It's been so long since I've seen our class."
          },
          {
           "speaker": "lan",

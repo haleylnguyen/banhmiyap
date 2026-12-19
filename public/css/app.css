@@ -542,6 +542,10 @@ a.mini-stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift);
 .banhmi-photo.stage-4::before, .banhmi-photo.stage-5::before { content: ''; position: absolute; inset: 18% 6% 2%; border-radius: 14px; background-color: #f6ead6; background-image: var(--paper); transform: rotate(-3deg); box-shadow: var(--shadow-sm); }
 .banhmi-photo.stage-4 img, .banhmi-photo.stage-5 img { position: relative; }
 .banhmi-photo.stage-5::after { content: '✨'; position: absolute; right: 2%; top: -4%; font-size: 1.1rem; }
+.bm-rare { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; margin: -12% 4% 0; pointer-events: none; }
+.bm-rare img { width: 16%; max-width: 64px; height: auto; filter: drop-shadow(0 4px 5px rgba(89, 59, 43, .2)); }
+.banhmi-photo.stage-2 > img:first-child { filter: drop-shadow(0 0 14px rgba(249, 217, 130, .7)) drop-shadow(0 8px 10px rgba(89, 59, 43, .14)); }
+.banhmi-photo.stage-3::after { content: '★'; position: absolute; left: 4%; top: 2%; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: var(--teal); color: #fff; font-size: .8rem; box-shadow: 0 2px 6px rgba(31, 54, 52, .25); transform: rotate(-12deg); }
 .bm-meter { height: 8px; margin: 8px 12% 0; border-radius: 99px; background: var(--mint-soft); overflow: hidden; }
 .bm-meter span { display: block; height: 100%; background: var(--crust); border-radius: inherit; transition: width 450ms var(--ease); }
 .bm-sparkle { position: absolute; top: 0; right: 4%; font-size: 1.2rem; }
@@ -708,3 +712,20 @@ details summary { cursor: pointer; font-weight: 700; }
 .privacy p.vi { margin-top: -4px; }
 .privacy ul { padding-left: 22px; }
 .privacy li { margin: 6px 0; }
+
+/* Show off your bánh mì (profile) */
+.share-bm { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-strong); }
+.share-bm h3 { margin: 0 0 6px; }
+.share-note { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--peach); border: 1px solid #fbdcc8; }
+.share-preview { max-width: 360px; margin: 8px 0 12px; }
+.share-canvas { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: var(--shadow, 0 6px 18px rgba(89, 59, 43, .12)); background: var(--vanilla); }
+.share-actions { gap: 10px; flex-wrap: wrap; }
+
+/* sweet line about the bánh mì */
+.bm-desc { margin: 4px 0 6px; color: var(--ink, #36504e); font-style: italic; font-size: .92rem; line-height: 1.45; }
+.bm-desc.big { font-size: 1.02rem; background: #fff0e7; border-radius: 14px; padding: 10px 14px; }
+.bm-desc-rare { color: #b07a1a; }
+.bm-stage { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 6px; }
+.bm-stage-ic { font-size: 1.3rem; line-height: 1.2; }
+.bm-stage .muted { margin-top: 4px; font-size: .92rem; }
+.bm-rare-link { margin: 10px 0 4px; }

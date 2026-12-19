@@ -230,4 +230,40 @@ select pg_temp.ok((select count(*) from public.xp_events where user_id = '222222
 select pg_temp.ok((select count(*) from public.mailbox) = 0, 'their notes are deleted with it');
 rollback;
 
+-- Admins add users by hand (email or username)
+begin;
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+select public.admin_create_user('Minh.Tran', 'banhmi123', '  Minh Trần ', 'learner') is not null;
+select public.admin_create_user('helper@example.org', 'banhmi456', 'Helper', 'admin') is not null;
+reset role;
+select pg_temp.ok((select p.display_name = 'Minh Trần' and p.role = 'learner' and u.email = 'minh.tran@banhmiyap.pages.dev'
+                     and u.email_confirmed_at is not null and u.encrypted_password = extensions.crypt('banhmi123', u.encrypted_password)
+                   from public.profiles p join auth.users u on u.id = p.id where u.email like 'minh.tran@%'), 'admin adds a username account that can sign in');
+select pg_temp.ok((select p.role = 'admin' from public.profiles p join auth.users u on u.id = p.id where u.email = 'helper@example.org'), 'admin adds another admin by email');
+select pg_temp.ok((select count(*) from auth.identities i join auth.users u on u.id = i.user_id where u.email in ('minh.tran@banhmiyap.pages.dev', 'helper@example.org') and i.provider = 'email') = 2, 'each new account gets its email identity');
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+do $$ begin
+  begin perform public.admin_create_user('MINH.TRAN', 'banhmi123', 'Again'); raise exception 'FAILED: duplicate username accepted';
+  exception when unique_violation then raise notice 'ok - duplicate username refused'; end;
+  begin perform public.admin_create_user('lan@example.com', 'banhmi123', 'Again'); raise exception 'FAILED: duplicate email accepted';
+  exception when unique_violation then raise notice 'ok - duplicate email refused'; end;
+  begin perform public.admin_create_user('a b', 'banhmi123', 'Bad'); raise exception 'FAILED: bad username accepted';
+  exception when invalid_parameter_value then raise notice 'ok - username with a space refused'; end;
+  begin perform public.admin_create_user('shorty', 'short', 'Bad'); raise exception 'FAILED: short password accepted';
+  exception when invalid_parameter_value then raise notice 'ok - short password refused'; end;
+  begin perform public.admin_create_user('sneaky@banhmiyap.pages.dev', 'banhmi123', 'Bad'); raise exception 'FAILED: reserved domain accepted';
+  exception when invalid_parameter_value then raise notice 'ok - reserved username domain refused as an email'; end;
+end $$;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+do $$ begin
+  begin perform public.admin_create_user('newbie', 'banhmi123', 'Newbie'); raise exception 'FAILED: learner added a user';
+  exception when insufficient_privilege then raise notice 'ok - learners cannot add users'; end;
+end $$;
+select pg_temp.as_user(null);
+do $$ begin
+  begin perform public.admin_create_user('newbie', 'banhmi123', 'Newbie'); raise exception 'FAILED: visitor added a user';
+  exception when insufficient_privilege then raise notice 'ok - visitors cannot add users'; end;
+end $$;
+rollback;
+
 \echo ALL TESTS PASSED

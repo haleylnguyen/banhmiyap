@@ -1,6 +1,6 @@
 // Admin: everything about the course, characters, game rules and users is configured here.
 import { api } from './api.js';
-import { h, clear, toast, confirmBox, session as ss } from './ui.js';
+import { h, clear, put, toast, confirmBox, busy, session as ss, loginName, passwordField } from './ui.js';
 import { getLang, tr } from './i18n.js';
 import { REGIONS, rtext, spokenLines, voiceFor, clipKey, availableKeys } from './audio.js';
 
@@ -34,9 +34,9 @@ export async function adminView(c) {
   c.frame([h('h1', '🛠️ ' + L('Admin', 'Quản trị')), nav, body]);
   try {
     const view = { overview, content, lesson: lessonEditor, placement, characters, voices, badges, mailbox, settings, users }[tab] || overview;
-    clear(body).append(...[].concat(await view(c.parts[2])).filter((x) => x != null && x !== false));
+    put(clear(body), ...[].concat(await view(c.parts[2])).filter((x) => x != null && x !== false));
   } catch (e) {
-    clear(body).append(h('p.error', e.message));
+    put(clear(body), h('p.error', e.message));
   }
 }
 
@@ -76,7 +76,7 @@ function optionsEditor(options, answer, kind) {
     else { const x = text(o, { placeholder: 'English' }); input = x; input.read = () => x.value.trim(); }
     const row = h('div.opt-row', h('label.radio', radio, '✓'), input, h('button.icon-btn', { type: 'button', 'aria-label': L('Remove', 'Xoá'), onclick: () => row.remove() }, '🗑'));
     row.radio = radio; row.input = input;
-    rows.append(row);
+    put(rows, row);
   };
   (options || []).forEach((o, i) => addRow(o, i === answer));
   if (!options || !options.length) { addRow(null, true); addRow(null, false); addRow(null, false); }
@@ -117,12 +117,12 @@ async function mailbox(filter) {
     const st = select(mailStatus(), m.status);
     const note = area(m.admin_note, 2);
     note.placeholder = L('Private note (only admins see it)', 'Ghi chú riêng (chỉ admin thấy)');
-    const reply = m.contact && looksLikeEmail(m.contact) ? m.contact : (m.email || '');
+    const reply = m.contact && looksLikeEmail(m.contact) ? m.contact : (m.email && loginName(m.email) === m.email ? m.email : '');
     const el = h('article.card.mail-item' + (m.status === 'new' ? '.unread' : ''),
       h('div.mail-meta',
         h('span.ex-kind', MAIL_LABELS[m.kind] || m.kind),
         h('span.muted', new Date(m.created_at).toLocaleString(vi() ? 'vi-VN' : 'en-GB')),
-        h('span', m.display_name ? `${m.display_name}${m.email ? ' · ' + m.email : ''}` : L('Visitor (not signed in)', 'Khách (chưa đăng nhập)')),
+        h('span', m.display_name ? `${m.display_name}${m.email ? ' · ' + loginName(m.email) : ''}` : L('Visitor (not signed in)', 'Khách (chưa đăng nhập)')),
         m.contact ? h('span', '✉️ ', m.contact) : null,
         m.page ? h('span.muted', '📍 ', m.page) : null),
       h('p.mail-text', { lang: m.ui_lang || null }, m.message),
@@ -186,7 +186,7 @@ async function lessonEditor(id) {
   const renderList = () => {
     clear(exList);
     lesson.exercises.sort((a, b) => a.position - b.position).forEach((ex, i) => {
-      exList.append(h('li.ex-item',
+      put(exList, h('li.ex-item',
         h('span.ex-kind', KINDS[ex.kind] || ex.kind), h('span.ex-sum', exSummary(ex)),
         h('span.ex-actions',
           h('button.icon-btn', { title: '↑', disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
@@ -206,7 +206,7 @@ async function lessonEditor(id) {
     renderList();
   };
   const editorBox = h('div');
-  const openExercise = (ex) => { clear(editorBox).append(exerciseEditor(ex, lesson, async (saved) => {
+  const openExercise = (ex) => { put(clear(editorBox), exerciseEditor(ex, lesson, async (saved) => {
     if (!saved || !saved.id) { clear(editorBox); return; }
     const i = lesson.exercises.findIndex((x) => x.id === saved.id);
     if (i >= 0) lesson.exercises[i] = saved; else lesson.exercises.push(saved);
@@ -347,7 +347,7 @@ async function placement() {
     for (const lv of LEVELS) {
       const qs = all.filter((q) => q.level === lv).sort((a, c) => a.position - c.position);
       const kindSel = select(PLACEMENT_KINDS.map((k) => [k, KINDS[k]]), 'meaning');
-      box.append(h('section.card', h('h2', lv, h('small.muted', ` · ${qs.length} ` + L('questions (4 recommended; 3 right = pass)', 'câu (nên có 4; đúng 3 câu là qua cấp)'))),
+      put(box, h('section.card', h('h2', lv, h('small.muted', ` · ${qs.length} ` + L('questions (4 recommended; 3 right = pass)', 'câu (nên có 4; đúng 3 câu là qua cấp)'))),
         h('ol.ex-list', qs.map((q) => h('li.ex-item', h('span.ex-kind', KINDS[q.kind]), h('span.ex-sum', exSummary(q)), h('span.ex-actions',
           h('button.btn.small.ghost', { onclick: () => open(q) }, L('Edit', 'Sửa')),
           h('button.icon-btn', { 'aria-label': L('Delete', 'Xoá'), onclick: async () => {
@@ -357,7 +357,7 @@ async function placement() {
     }
   };
   const open = (q) => {
-    clear(editorBox).append(exerciseEditor(q, { exercises: [] }, (saved) => {
+    put(clear(editorBox), exerciseEditor(q, { exercises: [] }, (saved) => {
       if (saved && saved.id) { const i = all.findIndex((x) => x.id === saved.id); if (i >= 0) all[i] = saved; else all.push(saved); }
       clear(editorBox); render();
     }, { placement: true }));
@@ -381,7 +381,7 @@ async function characters() {
         const opts = VIENEU[r][f.gender.value];
         const cur = (c.voices || {})[r];
         voiceSel[r] = select(opts.map((v) => [v, v]), opts.includes(cur) ? cur : opts[0]);
-        voicesBox.append(field(L('Voice – ', 'Giọng ') + RNAME[r], voiceSel[r]));
+        put(voicesBox, field(L('Voice – ', 'Giọng ') + RNAME[r], voiceSel[r]));
       }
     };
     f.gender.addEventListener('change', fillVoices);
@@ -489,12 +489,12 @@ async function settings() {
 
 // ---------------------------------------------------------------- users
 async function users() {
-  const q = h('input', { type: 'search', placeholder: L('Search name or email', 'Tìm tên hoặc email') });
+  const q = h('input', { type: 'search', placeholder: L('Search name, email or username', 'Tìm tên, email hoặc tên đăng nhập') });
   const table = h('div.table-wrap');
   const load = async () => {
     const rows = await api.adminUsers(q.value.trim());
-    clear(table).append(h('table.users',
-      h('thead', h('tr', ['Name', 'Email', 'Role', L('Blocked', 'Khoá'), 'XP', L('Lessons', 'Bài'), L('Last active', 'Lần học cuối'), L('Gifts 🥖', 'Bánh mì 🥖'), ''].map((x) => h('th', x)))),
+    put(clear(table), h('table.users',
+      h('thead', h('tr', [L('Name', 'Tên'), L('Email / username', 'Email / tên đăng nhập'), L('Role', 'Vai trò'), L('Blocked', 'Khoá'), 'XP', L('Lessons', 'Bài'), L('Last active', 'Lần học cuối'), L('Gifts 🥖', 'Bánh mì 🥖'), ''].map((x) => h('th', x)))),
       h('tbody', rows.map((u) => {
         const role = select([['learner', L('Learner', 'Học viên')], ['admin', 'Admin']], u.role);
         const banned = check(u.banned);
@@ -502,7 +502,7 @@ async function users() {
         const gift = (delta) => async () => {
           try { count.textContent = String(await api.adminAddSupport(u.id, delta)); toast(L('Saved — rewards updated.', 'Đã lưu — quà đã cập nhật.'), 'ok'); } catch (e) { toast(e.message, 'bad'); }
         };
-        return h('tr', h('td', u.display_name), h('td', u.email), h('td', role), h('td', banned), h('td', String(u.xp)), h('td', String(u.lessons)), h('td', u.last_active_date || '—'),
+        return h('tr', h('td', u.display_name), h('td', loginName(u.email)), h('td', role), h('td', banned), h('td', String(u.xp)), h('td', String(u.lessons)), h('td', u.last_active_date || '—'),
           h('td.gifts', h('button.icon-btn', { title: '−1', onclick: gift(-1) }, '−'), count, h('button.btn.small', { title: L('Record a gift', 'Ghi nhận một lần ủng hộ'), onclick: gift(1) }, '+1')),
           h('td', h('button.btn.small', { onclick: async () => {
             try { await api.adminSetUser(u.id, role.value, banned.checked); toast(L('Saved.', 'Đã lưu.'), 'ok'); } catch (e) { toast(e.message, 'bad'); }
@@ -511,5 +511,38 @@ async function users() {
   };
   q.addEventListener('input', () => { clearTimeout(q._t); q._t = setTimeout(load, 300); });
   await load();
-  return [q, table];
+  return [addUserForm(load), q, table];
+}
+
+// Add a learner (or another admin) by hand: name, email or username, a starting password and a role.
+function addUserForm(reload) {
+  const name = h('input', { type: 'text', maxLength: 40, required: true, autocomplete: 'off' });
+  const who = h('input', { type: 'text', maxLength: 120, required: true, autocomplete: 'off', autocapitalize: 'none', spellcheck: false });
+  const pw = passwordField({ autocomplete: 'new-password' });
+  const role = select([['learner', L('Learner', 'Học viên')], ['admin', 'Admin']], 'learner');
+  const btn = h('button.btn', { type: 'submit' }, '➕ ', L('Add user', 'Thêm người dùng'));
+  const form = h('form.card.add-user', { onsubmit: async (e) => {
+    e.preventDefault();
+    pw.hide();
+    busy(btn, true);
+    const login = who.value.trim();
+    try {
+      await api.adminCreateUser(login, pw.input.value, name.value.trim(), role.value);
+      toast(L(`Added. They sign in with “${login}” and the password you set.`, `Đã thêm. Họ đăng nhập bằng “${login}” và mật khẩu bạn đặt.`), 'ok');
+      form.reset();
+      await reload();
+    } catch (ex) {
+      toast(ex.code === '23505' || /already registered/i.test(ex.message || '')
+        ? L('An account with this email/username is already registered.', 'Tài khoản với email/tên đăng nhập này đã được đăng ký rồi.')
+        : ex.message, 'bad');
+    } finally { busy(btn, false); }
+  } },
+  h('h2', '➕ ', L('Add a user', 'Thêm người dùng')),
+  h('div.add-user-grid',
+    field(L('Name', 'Tên'), name),
+    field(L('Email or username', 'Email hoặc tên đăng nhập'), who, L('A username needs no real email: 3–30 letters or numbers (also . _ -).', 'Tên đăng nhập không cần email thật: 3–30 chữ cái hoặc số (có thể dùng . _ -).')),
+    field(L('Password', 'Mật khẩu'), pw.wrap, L('At least 8 characters. Share it with them privately.', 'Ít nhất 8 ký tự. Gửi riêng cho họ nhé.')),
+    field(L('Role', 'Vai trò'), role)),
+  btn);
+  return form;
 }

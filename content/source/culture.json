@@ -175,7 +175,7 @@
  },
  "regions": {
   "quiz": {
-   "q_en": "A neighbour asks 'Đi đâu đấy?'. What is it, usually?",
+   "q_en": "A neighbor asks 'Đi đâu đấy?'. What is it, usually?",
    "q_vi": "Hàng xóm hỏi 'Đi đâu đấy?'. Câu này thường là gì?",
    "options": [
     {
@@ -199,7 +199,7 @@
    "emoji": "🗺️",
    "title_en": "Three regions, one language",
    "title_vi": "Ba miền, một tiếng nói",
-   "body_en": "The North (Hà Nội), the Centre (Huế, Đà Nẵng) and the South (Sài Gòn) each have their own accent and some of their own words, yet everyone understands each other. Pick the accent you want to hear in your Profile.",
+   "body_en": "The North (Hà Nội), Central Vietnam (Huế, Đà Nẵng) and the South (Sài Gòn) each have their own accent and some of their own words, yet everyone understands each other. Pick the accent you want to hear in your Profile.",
    "body_vi": "Miền Bắc (Hà Nội), miền Trung (Huế, Đà Nẵng) và miền Nam (Sài Gòn) có giọng và một số từ riêng, nhưng ai cũng hiểu nhau. Bạn chọn giọng muốn nghe trong trang Hồ sơ.",
    "stamp": "Đà Nẵng"
   },
@@ -263,7 +263,7 @@
    "emoji": "🛍️",
    "title_en": "Chợ — the market",
    "title_vi": "Chợ",
-   "body_en": "Every neighbourhood has a chợ, from huge Bến Thành in Sài Gòn to tiny morning street markets. Go early for the freshest food, greet the sellers, and remember: many prices are in thousands, so '20' usually means 20,000 đồng.",
+   "body_en": "Every neighborhood has a chợ, from huge Bến Thành in Sài Gòn to tiny morning street markets. Go early for the freshest food, greet the sellers, and remember: many prices are in thousands, so '20' usually means 20,000 đồng.",
    "body_vi": "Khu nào cũng có chợ, từ chợ Bến Thành ở Sài Gòn đến chợ cóc buổi sáng. Đi sớm để mua đồ tươi, chào người bán, và nhớ rằng giá thường tính theo nghìn: '20' thường là 20.000 đồng.",
    "stamp": "Chợ Bến Thành"
   },
@@ -335,14 +335,14 @@
     }
    ],
    "answer": 0,
-   "explain_en": "The baguette arrived with the French in the 1800s. Vietnamese bakers made it lighter and crispier and filled it with pâté, cold cuts, pickles, herbs and chilli.",
+   "explain_en": "The baguette arrived with the French in the 1800s. Vietnamese bakers made it lighter and crispier and filled it with pâté, cold cuts, pickles, herbs and chili.",
    "explain_vi": "Bánh mì theo người Pháp vào Việt Nam từ thế kỷ 19. Thợ làm bánh Việt làm ổ bánh nhẹ và giòn hơn, kẹp pa-tê, chả, đồ chua, rau thơm và ớt."
   },
   "card": {
    "emoji": "🥖",
    "title_en": "A sandwich with a story",
    "title_vi": "Ổ bánh mì có câu chuyện",
-   "body_en": "Bánh mì began as French bread and became completely Vietnamese: a crackly crust, a soft inside, and fillings that change from street to street. Sài Gòn has its stacked classics; Hội An's bánh mì shops draw queues every day. My talking bánh mì says: chew slowly, talk lots!",
+   "body_en": "Bánh mì began as French bread and became completely Vietnamese: a crackly crust, a soft inside, and fillings that change from street to street. Sài Gòn has its stacked classics; Hội An's bánh mì shops draw lines every day. My talking bánh mì says: chew slowly, talk lots!",
    "body_vi": "Bánh mì bắt nguồn từ bánh mì Pháp rồi trở thành món hoàn toàn Việt: vỏ giòn rụm, ruột mềm, nhân thay đổi theo từng góc phố. Sài Gòn có ổ bánh mì đầy ắp nhân; bánh mì Hội An ngày nào cũng có người xếp hàng. Ổ bánh mì biết nói của mình nhắn: nhai chậm, nói nhiều!",
    "stamp": "Hội An"
   },
@@ -470,7 +470,7 @@
    "emoji": "🏘️",
    "title_en": "Ngõ, kiệt, hẻm",
    "title_vi": "Ngõ, kiệt, hẻm",
-   "body_en": "Much of city life happens in alleys too narrow for cars: kids play, neighbours chat, and street food carts roll by. The same alley is a 'ngõ' in Hà Nội, a 'kiệt' in Huế and Đà Nẵng and a 'hẻm' in Sài Gòn — and the best phở is often hidden at the end of one.",
+   "body_en": "Much of city life happens in alleys too narrow for cars: kids play, neighbors chat, and street food carts roll by. The same alley is a 'ngõ' in Hà Nội, a 'kiệt' in Huế and Đà Nẵng and a 'hẻm' in Sài Gòn — and the best phở is often hidden at the end of one.",
    "body_vi": "Nhiều sinh hoạt của thành phố diễn ra trong những con đường nhỏ xe hơi không vào được: trẻ con chơi đùa, hàng xóm trò chuyện, xe hàng rong đi qua. Hà Nội gọi là 'ngõ', Huế và Đà Nẵng gọi là 'kiệt', Sài Gòn gọi là 'hẻm' — và quán phở ngon nhất thường nằm cuối một con hẻm như thế.",
    "stamp": "Phố cổ Hà Nội"
   },
@@ -478,7 +478,7 @@
  },
  "weekend": {
   "quiz": {
-   "q_en": "Vũng Tàu is a favourite weekend beach trip from…",
+   "q_en": "Vũng Tàu is a favorite weekend beach trip from…",
    "q_vi": "Vũng Tàu là nơi đi biển cuối tuần quen thuộc của người…",
    "options": [
     {

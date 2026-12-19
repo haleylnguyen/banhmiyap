@@ -1,6 +1,6 @@
 // The lesson player (and the placement test, which reuses its question screens).
 // Lesson: intro → parts 1–5 → part 6 (retry mistakes) → culture card → results.
-import { h, clear, shuffle, confirmBox, ring } from './ui.js';
+import { h, clear, put, shuffle, confirmBox, ring } from './ui.js';
 import { t, b, bie, trb, getLang } from './i18n.js';
 import { rtext, voiceFor, clipUrl, play, stop, bestOption } from './audio.js';
 import { mascotImg, burst, countUp, stageFor } from './banhmi.js';
@@ -21,7 +21,7 @@ function makeShell(root, onClose) {
     h('div.progress', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100 }, bar));
   const stage = h('div.stage');
   const foot = h('div.player-foot');
-  clear(root).append(h('div.player', top, stage, foot));
+  put(clear(root), h('div.player', top, stage, foot));
   const ui = { stage, foot, mainAction: null, cleanups: [] };
   ui.progress = (frac) => { bar.style.width = `${Math.round(frac * 100)}%`; top.querySelector('.progress').setAttribute('aria-valuenow', Math.round(frac * 100)); };
   ui.footer = (label, action, { disabled = false, state = '' } = {}, extra = null) => {
@@ -30,7 +30,7 @@ function makeShell(root, onClose) {
     foot.className = 'player-foot ' + state;
     const btn = h('button.btn.big', { disabled, onclick: () => action() }, label);
     const mood = state === 'ok' ? 'happy' : state === 'bad' ? 'support' : null;
-    foot.append(mood && extra ? h('div.fb-row', mascotImg(mood, ui.stageN || 1, 66), extra) : (extra || h('div')), btn);
+    put(foot, mood && extra ? h('div.fb-row', mascotImg(mood, ui.stageN || 1, 66), extra) : (extra || h('div')), btn);
     return btn;
   };
   const onKey = (e) => {
@@ -100,7 +100,7 @@ function makeScreens(ui, { characters, region }) {
         btn.classList.add('selected'); btn.setAttribute('aria-checked', 'true');
         ui.footer(b('check'), check);
       } }, h('span.key', String(n + 1)), render(options[i]));
-      list.append(btn);
+      put(list, btn);
     });
     ui.footer(b('check'), check, { disabled: true });
     const keyPick = (e) => {
@@ -118,20 +118,20 @@ function makeScreens(ui, { characters, region }) {
   // Each screen calls result(ok) when done: ok is true/false for graded screens, null otherwise.
   return {
     learn(d, result) {
-      stage.append(kicker('new_phrase'), speakerLine(d.vi, d.speaker, { big: true }), h('p.meaning', d.en),
+      put(stage, kicker('new_phrase'), speakerLine(d.vi, d.speaker, { big: true }), h('p.meaning', d.en),
         (d.note_en || d.note_vi) ? h('div.note', '💡 ', both(d.note_en, d.note_vi)) : null);
       ui.footer(b('continue'), () => result(null));
     },
     meaning(d, result) {
-      stage.append(kicker('choose_meaning'), speakerLine(d.vi, d.speaker),
+      put(stage, kicker('choose_meaning'), speakerLine(d.vi, d.speaker),
         choices(d.options, (o) => h('span', o), d.answer, (ok) => feedback(ok, h('span', d.options[d.answer]), null, () => result(ok))));
     },
     pick_vi(d, result) {
-      stage.append(kicker('choose_vi'), h('h2.prompt', d.en),
+      put(stage, kicker('choose_vi'), h('h2.prompt', d.en),
         choices(d.options, viText, d.answer, (ok) => { playLine(d.options[d.answer], d.speaker); feedback(ok, viText(d.options[d.answer]), null, () => result(ok)); }));
     },
     listen(d, result) {
-      stage.append(kicker('what_heard'), h('div.listen-box', speakerLine(d.options[d.answer], d.speaker, { big: true, showText: false })),
+      put(stage, kicker('what_heard'), h('div.listen-box', speakerLine(d.options[d.answer], d.speaker, { big: true, showText: false })),
         choices(d.options, viText, d.answer, (ok) => feedback(ok, viText(d.options[d.answer]), null, () => result(ok))));
     },
     build(d, result) {
@@ -150,13 +150,13 @@ function makeScreens(ui, { characters, region }) {
       const tiles = shuffle([...words, ...extra]).map((w) => {
         const tile = h('button.tile', { lang: 'vi', onclick: () => {
           if (tile.disabled) return;
-          (tile.parentElement === bank ? line : bank).append(tile);
+          put((tile.parentElement === bank ? line : bank), tile);
           ui.footer(b('check'), check, { disabled: line.children.length === 0 });
         } }, w);
-        bank.append(tile);
+        put(bank, tile);
         return tile;
       });
-      stage.append(kicker('build_sentence'), h('h2.prompt', d.en), line, bank, h('p.hint', b('tap_words')));
+      put(stage, kicker('build_sentence'), h('h2.prompt', d.en), line, bank, h('p.hint', b('tap_words')));
       ui.footer(b('check'), check, { disabled: true });
     },
     dialogue(d, result) {
@@ -166,7 +166,7 @@ function makeScreens(ui, { characters, region }) {
       const toggle = h('button.chip', { onclick: () => {
         showEn = !showEn;
         box.classList.toggle('hide-en', !showEn);
-        clear(toggle).append(b(showEn ? 'hide_en' : 'show_en'));
+        put(clear(toggle), b(showEn ? 'hide_en' : 'show_en'));
       } }, b('hide_en'));
       let playing = false;
       const playAll = h('button.btn.small', { onclick: async () => {
@@ -186,13 +186,13 @@ function makeScreens(ui, { characters, region }) {
         }
         playing = false;
       } }, '▶ ', b('play_all'));
-      stage.append(kicker('dialogue', '💬'), h('h2.prompt', both(d.title_en, d.title_vi)), h('div.row', playAll, toggle), box);
+      put(stage, kicker('dialogue', '💬'), h('h2.prompt', both(d.title_en, d.title_vi)), h('div.row', playAll, toggle), box);
       ui.footer(b('continue'), () => result(null));
       const timer = setTimeout(() => playAll.click(), 400);
       ui.cleanups.push(() => clearTimeout(timer));
     },
     comprehension(d, result) {
-      stage.append(kicker('comprehension', '🧠'),
+      put(stage, kicker('comprehension', '🧠'),
         d.vi ? speakerLine(d.vi, d.speaker) : null,
         h('h2.prompt', both(d.q_en, d.q_vi)),
         choices(d.options, pairText, d.answer, (ok) => feedback(ok, pairText(d.options[d.answer]), null, () => result(ok))));
@@ -214,26 +214,26 @@ function makeScreens(ui, { characters, region }) {
             if (url) URL.revokeObjectURL(url);
             url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
             const mineBtn = h('button.play-btn', { 'aria-label': t('my_voice'), onclick: () => play(url, mineBtn) }, '▶');
-            clear(mine).append(h('div.bubble.mine', mineBtn, b('my_voice')),
+            put(clear(mine), h('div.bubble.mine', mineBtn, b('my_voice')),
               h('button.chip', { onclick: () => model.btn.click() }, '▶ ', both('Model', 'Câu mẫu')));
-            clear(recBtn).append('🎙️ ', b('try_again'));
+            put(clear(recBtn), '🎙️ ', b('try_again'));
             recBtn.classList.remove('recording');
             play(url, mineBtn);
           };
           rec.start();
           recBtn.classList.add('recording');
-          clear(recBtn).append('⏹ ', b('stop_rec'));
+          put(clear(recBtn), '⏹ ', b('stop_rec'));
           setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 8000);
         } catch {
-          clear(mine).append(h('p.hint', b('mic_blocked')));
+          put(clear(mine), h('p.hint', b('mic_blocked')));
         }
       };
       ui.cleanups.push(() => { if (rec && rec.state === 'recording') rec.stop(); if (url) URL.revokeObjectURL(url); });
-      stage.append(kicker('speak', '🗣️'), h('p.muted', b('speak_sub')), model, window.MediaRecorder ? recBtn : null, mine);
+      put(stage, kicker('speak', '🗣️'), h('p.muted', b('speak_sub')), model, window.MediaRecorder ? recBtn : null, mine);
       ui.footer(b('continue'), () => result(null));
     },
     culture_quiz(d, result) {
-      stage.append(kicker('culture_q', '🏮'), h('h2.prompt', both(d.q_en, d.q_vi)),
+      put(stage, kicker('culture_q', '🏮'), h('h2.prompt', both(d.q_en, d.q_vi)),
         choices(d.options, pairText, d.answer, (ok) => feedback(ok, pairText(d.options[d.answer]), both(d.explain_en, d.explain_vi), () => result(ok))));
     },
     roleplay(d, result) {
@@ -251,11 +251,11 @@ function makeScreens(ui, { characters, region }) {
       };
       updateMeter();
       const chat = h('div.chat');
-      stage.append(kicker('roleplay', '🎭'), h('p.scenario', both(d.scenario_en, d.scenario_vi)), meter, chat);
+      put(stage, kicker('roleplay', '🎭'), h('p.scenario', both(d.scenario_en, d.scenario_vi)), meter, chat);
       const showTurn = () => {
         const turn = turns[turnIndex];
         const best = bestOption(turn.options);
-        chat.append(h('div.chat-npc', speakerLine(turn.npc.vi, turn.npc.speaker)));
+        put(chat, h('div.chat-npc', speakerLine(turn.npc.vi, turn.npc.speaker)));
         let chosen = null;
         const order = shuffle(turn.options.map((_o, i) => i));
         let list;
@@ -281,7 +281,7 @@ function makeScreens(ui, { characters, region }) {
           ui.mainAction = go;
           clear(ui.foot);
           ui.foot.className = 'player-foot ' + (chosen === best ? 'ok' : 'bad');
-          ui.foot.append(h('div.fb-row', mascotImg(chosen === best ? 'happy' : 'support', ui.stageN || 1, 66), msg), h('button.btn.big', { onclick: go }, b('continue')));
+          put(ui.foot, h('div.fb-row', mascotImg(chosen === best ? 'happy' : 'support', ui.stageN || 1, 66), msg), h('button.btn.big', { onclick: go }, b('continue')));
           ui.foot.querySelector('.btn').focus();
         };
         list = h('div.choices.replies', order.map((i, n) => {
@@ -294,7 +294,7 @@ function makeScreens(ui, { characters, region }) {
           } }, h('span.key', String(n + 1)), h('span', viText(o.vi), h('small.en', o.en)));
           return btn;
         }));
-        chat.append(list);
+        put(chat, list);
         ui.footer(b('check'), check, { disabled: true });
       };
       showTurn();
@@ -320,7 +320,7 @@ export function runLesson(root, opts) {
 
   function partIntro(n, then) {
     ui.reset();
-    ui.stage.append(h('div.part-intro', h('p.part-num', String(n)), h('h2', b('part' + n)), n === 6 ? h('p.muted', b('part6_sub')) : null));
+    put(ui.stage, h('div.part-intro', h('p.part-num', String(n)), h('h2', b('part' + n)), n === 6 ? h('p.muted', b('part6_sub')) : null));
     ui.footer(b('continue'), then);
   }
 
@@ -351,7 +351,7 @@ export function runLesson(root, opts) {
   function intro() {
     ui.reset();
     const minutes = Math.max(15, Math.round(exercises.length * 0.6));
-    ui.stage.append(h('div.intro',
+    put(ui.stage, h('div.intro',
       h('div.mascot-say', mascotImg('greet', ui.stageN || 1, 92), h('span.say-bubble', bie('Chào bạn! Ready for today\'s bánh mì?', 'Chào bạn! Sẵn sàng cho ổ bánh mì hôm nay chưa?'))),
       h('p.kicker', { style: { justifyContent: 'center' } }, lesson.code || ''),
       h('h1', trb(lesson, 'title')),
@@ -366,7 +366,7 @@ export function runLesson(root, opts) {
     const c = lesson.card;
     ui.reset();
     ui.progress(1);
-    ui.stage.append(h('div.culture-reveal',
+    put(ui.stage, h('div.culture-reveal',
       h('p.kicker', '🏮 ', b('culture_card')),
       h('div.culture-card.big', h('div.emoji', c.emoji), c.stamp ? h('p.stamp-line', '🛂 ' + c.stamp) : null, h('h2', trb(c, 'title')), h('p', trb(c, 'body')))));
     ui.footer(b('continue'), finish);
@@ -378,7 +378,7 @@ export function runLesson(root, opts) {
     ui.footer(b('loading'), () => {}, { disabled: true });
     let res = null;
     try { res = await opts.onFinish(correct, graded); } catch (e) {
-      ui.stage.append(h('p.error', e.message || t('error')));
+      put(ui.stage, h('p.error', e.message || t('error')));
       ui.footer(b('back_to_path'), () => { ui.destroy(); opts.onExit(); });
       return;
     }
@@ -388,7 +388,7 @@ export function runLesson(root, opts) {
     const milestone = st && res.streak === st.day && st.day > 1;
     const hero = mascotImg('celebrate', st ? st.n : (ui.stageN || 1), 210);
     hero.classList.add('mascot');
-    ui.stage.append(h('div.results',
+    put(ui.stage, h('div.results',
       burst(hero, milestone ? 22 : 14),
       h('h1', b('lesson_done')),
       milestone ? h('p.notice.good', '🎉 ', bie(`${res.streak}-day streak! Your bánh mì is now: ${st.en}.`, `Chuỗi ${res.streak} ngày! Ổ bánh mì của bạn giờ là: ${st.vi}.`)) : null,
@@ -400,7 +400,7 @@ export function runLesson(root, opts) {
       res && res.new_badges && res.new_badges.length ? h('div.new-badges', h('h3', b('new_badge')),
         res.new_badges.map((bd) => h('div.badge.earned.pop', h('span.emoji', bd.emoji), trb(bd, 'name')))) : null,
       opts.demo ? h('p.cta-note', b('demo_done_cta')) : (opts.supportNudge || null),
-      h('p', h('a.small-link', { href: `#/mailbox/lesson/${encodeURIComponent('Lesson ' + (lesson.code || ''))}` }, '📮 ', bie('Something to improve in this lesson? Tell me', 'Bài này cần sửa gì? Nhắn mình nhé')))));
+      h('p', h('a.small-link', { href: `#/mailbox/lesson/${encodeURIComponent('Lesson ' + (lesson.code || ''))}` }, '📮 ', bie('Anything to fix in this lesson? Let me know', 'Bài này cần sửa gì? Nhắn mình nhé')))));
     countUp(xpNum, xp, { prefix: '+' });
     if (opts.demo) ui.footer(b('sign_up'), () => { ui.destroy(); opts.onExit('signup'); }, {}, h('button.btn.ghost', { onclick: () => { ui.destroy(); opts.onExit(); } }, b('close')));
     else ui.footer(opts.onNext ? b('next_lesson') : b('back_to_path'), () => { ui.destroy(); if (opts.onNext) opts.onNext(); else opts.onExit(); }, {},
@@ -428,7 +428,7 @@ export function runPlacement(root, opts) {
 
   function intro() {
     ui.reset();
-    ui.stage.append(h('div.intro', h('p.kicker', '🧭'), h('h1', b('placement')), h('p.lead', b('placement_intro')),
+    put(ui.stage, h('div.intro', h('p.kicker', '🧭'), h('h1', b('placement')), h('p.lead', b('placement_intro')),
       h('p.meta', t('level_names'))));
     ui.footer(b('start'), ask);
   }
@@ -438,7 +438,7 @@ export function runPlacement(root, opts) {
     const qs = opts.byLevel[level];
     ui.progress(done / total);
     const q = qs[qi];
-    ui.stage.append(h('p.level-badge', level));
+    put(ui.stage, h('p.level-badge', level));
     screens[q.kind](q.data || {}, (ok) => {
       done++;
       if (ok) right++;
@@ -457,7 +457,7 @@ export function runPlacement(root, opts) {
     placed = level;
     ui.reset();
     ui.progress(1);
-    ui.stage.append(h('div.results', h('p.kicker', '🧭 ', b('placement')), h('h2', b('placement_result')), h('div.level-big', level),
+    put(ui.stage, h('div.results', h('p.kicker', '🧭 ', b('placement')), h('h2', b('placement_result')), h('div.level-big', level),
       h('p.muted', bie(...({ A1: ['Beginner', 'Mới bắt đầu'], A2: ['Elementary', 'Sơ cấp'], B1: ['Intermediate', 'Trung cấp'], B2: ['Upper-intermediate', 'Trung cao cấp'], C1: ['Advanced', 'Nâng cao'], C2: ['Mastery', 'Thành thạo'] }[level] || ['', ''])))));
     ui.footer(b('placement_start_here'), () => { ui.destroy(); opts.onDone(level); }, {},
       h('button.btn.ghost', { onclick: () => { li = 0; qi = 0; right = 0; done = 0; placed = null; ask(); } }, b('placement_retake')));
