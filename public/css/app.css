@@ -308,6 +308,10 @@ input[type=text], input[type=email], input[type=password], input[type=number], i
 input:focus, select:focus, textarea:focus { border-color: var(--teal-deep); outline: none; box-shadow: 0 0 0 4px var(--teal-soft); }
 textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
 label.check { flex-direction: row; align-items: center; gap: 10px; font-weight: 600; }
+/* Admin: add a user */
+.add-user { margin-bottom: 18px; }
+.add-user h2 { margin-top: 0; }
+.add-user-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
 /* Password box with a show / hide eye button */
 .pw-wrap { position: relative; }
 .pw-wrap input { padding-right: 54px; }
