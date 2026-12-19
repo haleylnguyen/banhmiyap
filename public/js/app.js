@@ -92,7 +92,6 @@ function frame(content, { bare = false, wide = false } = {}) {
 function giftStrip() {
   if (location.hash.startsWith('#/support')) return null;
   return h('div.gift-strip',
-    mascotImg('idle', 1, 56),
     h('span.gift-thanks', bie('Thank you for being here!', 'Cảm ơn bạn đã ghé!')),
     h('a.btn.small.secondary.gift-btn', { href: '#/support' }, '🥖 ', bie('Gift me a bánh mì', 'Tặng mình một ổ bánh mì')),
     h('a.gift-link', { href: '#/support' }, bie('See the thank-you gifts for supporters', 'Xem quà cảm ơn cho người ủng hộ')));
