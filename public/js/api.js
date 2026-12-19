@@ -99,6 +99,7 @@ const real = {
   async adminMailUpdate(id, patch) { unwrap(await sb.from('mailbox').update(patch).eq('id', id)); },
   async adminMailDelete(id) { unwrap(await sb.from('mailbox').delete().eq('id', id)); },
   async adminUsers(q) { return unwrap(await sb.rpc('admin_list_users', { p_search: q || '' })); },
+  async adminCreateUser(login, password, name, role) { return unwrap(await sb.rpc('admin_create_user', { p_login: login, p_password: password, p_name: name, p_role: role })); },
   async adminAddSupport(id, delta) { return unwrap(await sb.rpc('admin_add_support', { p_user: id, p_delta: delta })); },
   async adminSetUser(id, role, banned) { unwrap(await sb.rpc('admin_set_user', { p_user: id, p_role: role, p_banned: banned })); },
   async allExercises() { return unwrap(await sb.from('exercises').select('id, lesson_id, kind, data')); },
