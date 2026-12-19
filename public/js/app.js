@@ -179,7 +179,7 @@ function authView(mode) {
   const isUp = mode === 'signup';
   const err = h('p.error', { role: 'alert' });
   const name = h('input', { type: 'text', autocomplete: 'name', maxLength: 40, required: true });
-  const who = h('input', { type: 'text', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: false, maxLength: 120, required: true });
+  const who = h('input', { type: 'text', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: false, maxLength: 120, required: true, placeholder: t('login_id_ph') });
   const pw = passwordField({ autocomplete: isUp ? 'new-password' : 'current-password' });
   const pw2 = isUp ? passwordField({ autocomplete: 'new-password' }) : null;
   const fail = (node, focus) => { clear(err); put(err, node); if (focus) focus.focus(); };
@@ -203,7 +203,6 @@ function authView(mode) {
   } },
   isUp ? h('label', b('name'), name) : null,
   h('label', b('login_id'), who),
-  isUp ? h('p.hint.field-hint', b('login_id_hint')) : null,
   h('label', b('password'), pw.wrap),
   isUp ? h('label', b('password_again'), pw2.wrap) : null,
   isUp ? h('p.hint', b('pw_hint')) : null,

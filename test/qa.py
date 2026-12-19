@@ -156,6 +156,7 @@ async def learner_part(page, label, errors, visit):
             await admin_part(page, label, errors, visit)
             return
         for key in (LESSONS if label == "phone" else LESSONS[:1] + LESSONS[-1:]):
+            await page.goto("about:blank")  # a fresh load, so a finished lesson's screen never lingers
             await page.goto(BASE + f"?mock#/lesson/l-{key}"); await page.wait_for_timeout(600)
             steps, kinds = await play(page, f"{label} lesson {key}", errors)
             print(label, key, steps, "steps", flush=True)

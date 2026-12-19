@@ -30,7 +30,7 @@ course.characters.forEach((c, i) => {
 const lessonIds = {};
 course.units.forEach((u, ui) => {
   const uid = uuidFor('unit:' + u.code);
-  out.push(`insert into public.units (id, level, code, position, emoji, title_en, title_vi, description_en, description_vi, published) values (${q(uid)}, ${q(u.level)}, ${q(u.code)}, ${ui}, ${q(u.emoji)}, ${q(u.title_en)}, ${q(u.title_vi)}, ${q(u.description_en)}, ${q(u.description_vi)}, true) on conflict (id) do nothing;`);
+  out.push(`insert into public.units (id, level, code, position, emoji, title_en, title_vi, description_en, description_vi, published) values (${q(uid)}, ${q(u.level)}, ${q(u.code)}, ${ui}, ${q(u.emoji)}, ${q(u.title_en)}, ${q(u.title_vi)}, ${q(u.description_en)}, ${q(u.description_vi)}, true) on conflict (id) do update set position = excluded.position;`);
   u.lessons.forEach((l, li) => {
     const lid = uuidFor('lesson:' + l.key);
     lessonIds[l.key] = lid;

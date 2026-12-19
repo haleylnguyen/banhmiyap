@@ -27,8 +27,8 @@ select pg_temp.ok((select region = 'north' and level = 'B2' from public.profiles
 -- Visitors (not signed in)
 begin;
 select pg_temp.as_user(null);
-select pg_temp.ok((select count(*) from public.units) = 11, 'visitor reads published units');
-select pg_temp.ok((select count(*) from public.exercises) = 526, 'visitor reads exercises of published lessons (demo works)');
+select pg_temp.ok((select count(*) from public.units) = 36, 'visitor reads published units');
+select pg_temp.ok((select count(*) from public.exercises) = 2448, 'visitor reads exercises of published lessons (demo works)');
 select pg_temp.ok((select count(*) from public.characters) = 6, 'visitor reads characters and voices');
 select pg_temp.ok((select count(*) from public.supporters_wall()) = 0, 'visitor reads the (empty) thank-you wall');
 select pg_temp.ok((select count(*) from public.placement_questions) = 24, 'visitor reads the placement test');

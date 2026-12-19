@@ -623,6 +623,38 @@ PLACEMENT = {
         M("Nói gần nói xa chẳng qua nói thật.", ["Better to just tell the truth.", "Talk to people near and far.", "The truth is far away."], 0, "ba-hoa")],
 }
 
+# ============================================================== more lessons, one file per level
+# content/source/lessons/<level>.py adds to LESSONS (each spec carries its own quiz, card and role-play) and lists its
+# units in UNITS_MORE; a unit whose code already exists in meta.json gets the new lessons appended to it.
+def QZ(q_en, q_vi, options, answer, explain_en, explain_vi):
+    return {"q_en": q_en, "q_vi": q_vi, "options": [{"en": a, "vi": b} for a, b in options], "answer": answer, "explain_en": explain_en, "explain_vi": explain_vi}
+
+
+def CARD(emoji, title_en, title_vi, body_en, body_vi, stamp):
+    return {"emoji": emoji, "title_en": title_en, "title_vi": title_vi, "body_en": body_en, "body_vi": body_vi, "stamp": stamp}
+
+
+UNITS_MORE = []
+import glob as _glob
+for _f in sorted(_glob.glob(os.path.join(ROOT, "content/source/lessons", "*.py"))):
+    exec(compile(open(_f, encoding="utf-8").read(), _f, "exec"))
+_by_code = {u["code"]: u for u in meta["units"]}
+for _u in UNITS_MORE:
+    if _u["code"] in _by_code:
+        _by_code[_u["code"]]["lessons"] += _u["lessons"]
+    else:
+        meta["units"].append(_u)
+        _by_code[_u["code"]] = _u
+_order = {lv: i for i, lv in enumerate(["A1", "A2", "B1", "B2", "C1", "C2"])}
+meta["units"].sort(key=lambda u: (_order[u["level"]], int(u["code"].split("-")[1])))
+
+
+def culture_for(key, spec):
+    if "card" in spec:
+        return {"quiz": spec["quiz"], "card": spec["card"], "roleplay": None}
+    return culture[key]
+
+
 # ============================================================== build exercises
 def other(items, i, k, rnd):
     idx = [j for j in range(len(items)) if j != i]
@@ -686,7 +718,7 @@ def build_lesson(key, spec, header):
         add("listen", 4, speaker=s, options=[opts[o] for o in order], answer=order.index(0))
 
     # Part 5 — role-play & culture
-    c = culture[key]
+    c = culture_for(key, spec)
     rp = spec.get("roleplay") or c.get("roleplay")
     if rp:
         add("roleplay", 5, **rp)

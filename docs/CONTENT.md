@@ -20,3 +20,13 @@ Vietnamese text (`vi`, options of `pick_vi` / `listen`) is either a plain string
 
 A lesson's score counts graded exercises only; wrong answers come back once in part 6 ("fix your mistakes") without changing
 the score. The database checks that the number of graded exercises sent with a finished lesson matches the lesson.
+
+## Where the lessons live
+
+- A1 and the first lesson of each other level: `LESSONS` in `scripts/make-course.py`, with units in `content/source/meta.json`
+  and culture cards in `content/source/culture.json`.
+- Everything else: one file per level in `content/source/lessons/` (`a2.py`, `b1.py`, `b2.py`, `c1.py`, `c2.py`). Each file adds its
+  units to `UNITS_MORE` (a unit code that already exists gets the new lessons appended) and its lessons to `LESSONS`; each lesson
+  carries its own `quiz`, `card` and `roleplay`.
+- Rebuild: `python3 scripts/make-course.py && node scripts/make-seed.mjs`. Run `002_seed.sql` again in Supabase to add new rows
+  (existing rows are left as they are), then run the "Generate voices" workflow.
