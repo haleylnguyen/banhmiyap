@@ -84,13 +84,33 @@ def fetch(url, key, path):
         return json.loads(r.read().decode("utf-8"))
 
 
-def load_source():
-    url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-    url, key = (url or "").strip(), (key or "").strip()
-    if key and not key.isascii():
+def clean_key(raw):
+    """Return the usable key from what was pasted into the GitHub secret.
+
+    People sometimes paste the key twice, or with a label or a line break around it. Keep the one
+    piece that looks like a Supabase key; never print the key itself."""
+    raw = raw.strip()
+    if not raw:
+        return ""
+    if not raw.isascii():
         sys.exit("SUPABASE_SECRET_KEY looks wrong: it contains dots or other special characters, so it is probably the hidden "
                  "(masked) copy. In Supabase -> Project Settings -> API Keys, press the copy button next to the secret key "
                  "and paste that into the GitHub secret again.")
+    parts = raw.split()
+    keys = [p for p in parts if p.startswith("sb_secret_") or p.startswith("eyJ")]
+    if keys:
+        if len(parts) > 1:
+            print(f"Note: the secret had {len(parts)} pieces; using the one that looks like a Supabase secret key.")
+        return keys[0]
+    if len(parts) == 1:
+        return parts[0]
+    sys.exit(f"SUPABASE_SECRET_KEY looks wrong: it has {len(parts)} pieces (lengths {[len(p) for p in parts]}) and none starts "
+             "with sb_secret_. Copy the secret key again with the copy button in Supabase -> Project Settings -> API Keys.")
+
+
+def load_source():
+    url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    url, key = (url or "").strip(), clean_key(key or "")
     if url and key:
         chars = fetch(url, key, "characters?select=key,voices,position&order=position")
         rows = fetch(url, key, "exercises?select=kind,data") + fetch(url, key, "placement_questions?select=kind,data")
