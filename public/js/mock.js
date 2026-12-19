@@ -57,7 +57,10 @@ export async function createMock() {
     onAuth(cb) { listeners.push(cb); },
     async signInGoogle() { const p = ensureProfile('google.user@example.com', { display_name: 'Google User' }); setSession({ user: { id: p.id, email: p.email } }); },
     async signIn(email) { const p = ensureProfile(email); setSession({ user: { id: p.id, email } }); },
-    async signUp(email, _pw, meta) { const p = ensureProfile(email, meta); setSession({ user: { id: p.id, email } }); return { session }; },
+    async signUp(email, _pw, meta) {
+      if (db.profiles.some((x) => x.email === email)) throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' });
+      const p = ensureProfile(email, meta); setSession({ user: { id: p.id, email } }); return { session };
+    },
     async signOut() { setSession(null); },
 
     async settings() { return delay(settings); },
@@ -140,6 +143,15 @@ export async function createMock() {
       needAdmin();
       return delay(db.profiles.filter((p) => !q || p.email.includes(q) || p.display_name.includes(q))
         .map((p) => ({ id: p.id, email: p.email, display_name: p.display_name, role: p.role, xp: p.xp, streak: p.streak || 0, lessons: db.progress.filter((x) => x.user_id === p.id).length, supporter_count: p.supporter_count || 0, banned: p.banned, created_at: p.created_at, last_active_date: p.last_active_date })));
+    },
+    async adminCreateUser(login, password, name, role) {
+      needAdmin();
+      const v = String(login || '').trim().toLowerCase();
+      const email = v.includes('@') ? v : `${v}@banhmiyap.pages.dev`;
+      if (!/^[a-z0-9._-]{3,30}$/.test(v) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw new Error('Usernames are 3–30 letters or numbers (also . _ -), no spaces.');
+      if (String(password || '').length < 8) throw new Error('Password should be at least 8 characters.');
+      if (db.profiles.some((x) => x.email === email)) throw Object.assign(new Error('User already registered'), { code: '23505' });
+      const p = ensureProfile(email, { display_name: name }); p.role = role === 'admin' ? 'admin' : 'learner'; return p.id;
     },
     async adminAddSupport(id, delta) {
       needAdmin();
