@@ -125,9 +125,21 @@ def public_config():
     return url, key
 
 
+def fetch_all(url, key, path, page=1000):
+    """Supabase returns at most 1,000 rows per request, so read the table page by page."""
+    rows, offset = [], 0
+    while True:
+        chunk = fetch(url, key, f"{path}&order=id&limit={page}&offset={offset}")
+        rows += chunk
+        if len(chunk) < page:
+            return rows
+        offset += page
+
+
 def read_db(url, key):
     chars = fetch(url, key, "characters?select=key,voices,position&order=position")
-    rows = fetch(url, key, "exercises?select=kind,data") + fetch(url, key, "placement_questions?select=kind,data")
+    rows = fetch_all(url, key, "exercises?select=kind,data") + fetch_all(url, key, "placement_questions?select=kind,data")
+    print(f"Read {len(rows)} exercises and placement questions", flush=True)
     return chars, [(r["kind"], r["data"]) for r in rows]
 
 
