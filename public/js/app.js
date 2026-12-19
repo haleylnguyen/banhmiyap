@@ -510,7 +510,7 @@ async function supportView() {
       h('div.support-art', banhMiPic(4, 280, Math.max(1, Math.min(3, mine || 2)), 4)),
       h('div',
         h('h1', bie('Gift me a bánh mì 🥖', 'Tặng mình một ổ bánh mì 🥖')),
-        h('p.lead', bie('I want Bánh Mì Yap to be free for everyone. If it helped you today, a little gift would honestly make my day, and keep the oven warm for the next lesson.',
+        h('p.lead', bie('I want Bánh Mì Yap to be free for everyone. If it helped you today, a little gift would make my day, and keep the oven warm for the next lesson.',
           'Mình muốn Bánh Mì Yap miễn phí cho mọi người. Nếu app giúp được bạn hôm nay, một món quà nhỏ sẽ làm ngày của mình vui hơn hẳn, và giữ lò bánh luôn nóng cho bài học tiếp theo.')),
         url ? h('a.btn.big.paypal', { href: url, target: '_blank', rel: 'noopener' }, '💛 ', bie('Gift a bánh mì via PayPal', 'Tặng bánh mì qua PayPal'))
           : h('p.notice', bie('The PayPal link is coming soon.', 'Link PayPal sắp có.')),
@@ -530,7 +530,7 @@ async function supportView() {
     h('section.card',
       h('h2', '📝 ', bie('How your gifts arrive', 'Quà đến với bạn thế nào')),
       h('ol.steps',
-        h('li', bie('Tap the PayPal button and send any amount you like — honestly, it would make my day! 💛', 'Bấm nút PayPal và gửi bao nhiêu cũng được — thật lòng là mình sẽ vui cả ngày luôn đó! 💛')),
+        h('li', bie('Tap the PayPal button and send any amount you like — it would make my day! 💛', 'Bấm nút PayPal và gửi bao nhiêu cũng được — mình sẽ vui cả ngày luôn đó! 💛')),
         h('li', h('strong', bie('Write the email of your Bánh Mì Yap account in the PayPal note', 'Ghi email tài khoản Bánh Mì Yap vào lời nhắn PayPal')), email ? h('code', email) : null,
           h('span.muted', ' — ', bie('without it, I can\'t tell which account to thank.', 'không có email thì mình không biết tặng quà cho tài khoản nào.'))),
         h('li', bie('That\'s me, Haley! I check every gift myself and add your thank-you gifts by hand, usually within a few days. 💛', 'Chính mình — Haley — sẽ tự kiểm tra từng món quà và tự tay thêm quà cảm ơn cho bạn, thường trong vài ngày. 💛')))),
