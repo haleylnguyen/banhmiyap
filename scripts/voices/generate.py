@@ -7,8 +7,9 @@ Same rules as public/js/audio.js:
   voice = the character's VieNeu voice for that region (characters.voices.north/central/south)
 
 Where the lines come from:
-  * the live database, when SUPABASE_URL and SUPABASE_SECRET_KEY are set (GitHub secrets);
-  * otherwise content/course.json (the starter course).
+  * the live database with SUPABASE_SECRET_KEY (GitHub secret): every lesson, drafts included;
+  * else the live database with the public key in public/config.js: published lessons;
+  * else content/course.json (the starter course).
 
 Usage:
   python scripts/voices/generate.py --plan            # count missing clips, change nothing
@@ -19,11 +20,13 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unicodedata
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -85,7 +88,7 @@ def fetch(url, key, path):
 
 
 def clean_key(raw):
-    """Return the usable key from what was pasted into the GitHub secret.
+    """Return the usable key from what was pasted into the GitHub secret, or "" if it is unusable.
 
     People sometimes paste the key twice, or with a label or a line break around it. Keep the one
     piece that looks like a Supabase key; never print the key itself."""
@@ -93,9 +96,9 @@ def clean_key(raw):
     if not raw:
         return ""
     if not raw.isascii():
-        sys.exit("SUPABASE_SECRET_KEY looks wrong: it contains dots or other special characters, so it is probably the hidden "
-                 "(masked) copy. In Supabase -> Project Settings -> API Keys, press the copy button next to the secret key "
-                 "and paste that into the GitHub secret again.")
+        print("::warning::SUPABASE_SECRET_KEY contains dots or other special characters, so it is probably the hidden "
+              "(masked) copy; ignoring it.")
+        return ""
     parts = raw.split()
     keys = [p for p in parts if p.startswith("sb_secret_") or p.startswith("eyJ")]
     if keys:
@@ -104,23 +107,58 @@ def clean_key(raw):
         return keys[0]
     if len(parts) == 1:
         return parts[0]
-    sys.exit(f"SUPABASE_SECRET_KEY looks wrong: it has {len(parts)} pieces (lengths {[len(p) for p in parts]}) and none starts "
-             "with sb_secret_. Copy the secret key again with the copy button in Supabase -> Project Settings -> API Keys.")
+    print(f"::warning::SUPABASE_SECRET_KEY has {len(parts)} pieces and none starts with sb_secret_; ignoring it.")
+    return ""
+
+
+def public_config():
+    """The project URL and publishable key from public/config.js (both are public by design)."""
+    try:
+        text = (ROOT / "public" / "config.js").read_text(encoding="utf-8")
+    except OSError:
+        return "", ""
+    url = re.search(r"supabaseUrl:\s*'([^']+)'", text)
+    key = re.search(r"supabaseKey:\s*'([^']+)'", text)
+    url, key = (url.group(1) if url else ""), (key.group(1) if key else "")
+    if "YOUR-" in url or "YOUR-" in key:
+        return "", ""
+    return url, key
+
+
+def read_db(url, key):
+    chars = fetch(url, key, "characters?select=key,voices,position&order=position")
+    rows = fetch(url, key, "exercises?select=kind,data") + fetch(url, key, "placement_questions?select=kind,data")
+    return chars, [(r["kind"], r["data"]) for r in rows]
 
 
 def load_source():
-    url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-    url, key = (url or "").strip(), clean_key(key or "")
-    if url and key:
-        chars = fetch(url, key, "characters?select=key,voices,position&order=position")
-        rows = fetch(url, key, "exercises?select=kind,data") + fetch(url, key, "placement_questions?select=kind,data")
-        print(f"Source: database ({len(rows)} exercises and placement questions)")
-        return chars, [(r["kind"], r["data"]) for r in rows], True
+    """Returns (characters, rows, from_db, sees_drafts).
+
+    The secret key sees every lesson, drafts included. Without it (or if Supabase refuses it) the
+    public key from config.js is used: it sees the published lessons, which is all learners hear."""
+    pub_url, pub_key = public_config()
+    url = (os.environ.get("SUPABASE_URL") or "").strip() or pub_url
+    secret = clean_key(os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "")
+    if url and secret:
+        try:
+            chars, rows = read_db(url, secret)
+            print(f"Source: database, all lessons ({len(rows)} exercises and placement questions)")
+            return chars, rows, True, True
+        except urllib.error.HTTPError as e:
+            if e.code not in (401, 403):
+                raise
+            print(f"::warning::Supabase refused SUPABASE_SECRET_KEY ({e.code}); using the public key instead "
+                  "(published lessons only). To include drafts, copy the secret key again with the copy button in "
+                  "Supabase -> Project Settings -> API Keys and update the GitHub secret.")
+    if pub_url and pub_key:
+        chars, rows = read_db(pub_url, pub_key)
+        print(f"Source: database, published lessons ({len(rows)} exercises and placement questions)")
+        return chars, rows, True, False
     course = json.loads((ROOT / "content" / "course.json").read_text(encoding="utf-8"))
     rows = [(e["kind"], e["data"]) for u in course["units"] for l in u["lessons"] for e in l["exercises"]]
     rows += [(q["kind"], q["data"]) for qs in (course.get("placement") or {}).values() for q in qs]
     print(f"Source: content/course.json ({len(rows)} exercises and placement questions)")
-    return course["characters"], rows, False
+    return course["characters"], rows, False, False
 
 
 def needed_clips(chars, rows):
@@ -147,7 +185,7 @@ def main():
     ap.add_argument("--prune", action="store_true", help="delete clips that no line uses any more")
     args = ap.parse_args()
 
-    chars, rows, from_db = load_source()
+    chars, rows, from_db, sees_drafts = load_source()
     need = needed_clips(chars, rows)
     AUDIO.mkdir(parents=True, exist_ok=True)
     have = {p.stem for p in AUDIO.glob("*.mp3")}
@@ -187,7 +225,7 @@ def main():
                 wav.unlink(missing_ok=True)
         print(f"Recorded {made} new clips.")
 
-    if args.prune and from_db:
+    if args.prune and from_db and sees_drafts:  # the public key cannot see drafts, so never prune with it
         removed = 0
         for p in AUDIO.glob("*.mp3"):
             if p.stem not in need:
