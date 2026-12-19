@@ -8,8 +8,8 @@ Học tiếng Việt giao tiếp miễn phí từ A1 đến C2 — song ngữ An
 
 ## How it works
 
-- `public/` is the whole website: plain HTML, CSS and JavaScript modules, no build step. Cloudflare Workers serves it as static
-  files (`wrangler.jsonc`).
+- `public/` is the whole website: plain HTML, CSS and JavaScript modules, no build step. Cloudflare Pages serves it as static
+  files at https://banhmiyap.pages.dev (`wrangler.jsonc` is only for the optional Workers set-up).
 - The browser talks straight to **Supabase**. `supabase/migrations/001_schema.sql` holds the tables, the row-level security
   rules and the functions that compute XP, streaks (with streak freezes), badges, the leaderboard, supporter gifts and the admin
   tools — those rules *are* the backend.
