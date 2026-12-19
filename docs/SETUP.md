@@ -7,7 +7,7 @@ Các bước có ký hiệu 🔐 là bước bạn phải tự đăng nhập ho�
 |---|---|---|
 | GitHub | Lưu code, chạy tác vụ tạo giọng đọc mỗi đêm | Repo công khai: chạy tác vụ không giới hạn phút |
 | Supabase | Tài khoản người học, dữ liệu bài học, admin | 50.000 người dùng/tháng, database 500 MB, tạm dừng nếu 1 tuần không ai dùng |
-| Cloudflare (Workers) | Đưa trang web lên mạng | File tĩnh miễn phí, không giới hạn lượt truy cập |
+| Cloudflare Pages | Đưa trang web lên mạng ở `https://banhmiyap.pages.dev` | Miễn phí, không giới hạn lượt truy cập, 500 lần cập nhật/tháng |
 | Google Cloud | Nút "Tiếp tục với Google" | Miễn phí, không cần thẻ |
 | VieNeu-TTS | Giọng đọc 3 miền | Mã nguồn mở (Apache-2.0), chạy trên GitHub |
 
@@ -41,28 +41,34 @@ Các bước có ký hiệu 🔐 là bước bạn phải tự đăng nhập ho�
 4. **Authentication → Sign In / Providers**:
    - **Email**: bật. **Tắt "Confirm email"**. Gói miễn phí không gửi email được cho người lạ, nên người học đăng ký xong là vào học luôn.
    - **Google**: bật ở bước 3 bên dưới.
-5. **Authentication → URL Configuration**:
-   - **Site URL** = địa chỉ web ở bước 4 (ví dụ `https://banhmiyap.ten-ban.workers.dev`).
-   - **Redirect URLs** thêm đúng địa chỉ đó, có dấu `/` ở cuối.
+5. **Authentication → URL Configuration** (làm sau khi có địa chỉ web ở bước 4):
+   - **Site URL** = `https://banhmiyap.pages.dev`
+   - **Redirect URLs** → **Add URL**: `https://banhmiyap.pages.dev/**` rồi bấm **Save URLs**.
 6. **Project Settings → API Keys**, chép 2 thứ:
    - **Project URL**
    - **Publishable key** (khoá công khai, được phép để trong web)
-   - Khoá **Secret key** để riêng cho bước 5. **Không bao giờ** dán khoá này vào web hay gửi qua chat.
+   - **Secret key** chỉ cần nếu muốn có giọng cho cả bài nháp (bước 5). **Không bao giờ** dán khoá này vào web hay gửi qua chat.
 
 ## 3. Nút "Tiếp tục với Google" (miễn phí) 🔐
 
 1. Vào <https://console.cloud.google.com> bằng Gmail mới. Tạo project `banhmiyap`. Không cần thêm thẻ.
-2. **APIs & Services → OAuth consent screen**:
-   - Chọn **External**.
-   - Tên app: `Bánh Mì Yap`. Điền email hỗ trợ.
-   - Phạm vi chỉ cần email và hồ sơ (mặc định).
-   - Bấm **Publish app** để ai cũng đăng nhập được. Với các quyền cơ bản này, Google không cần xét duyệt.
-3. **Credentials → Create credentials → OAuth client ID**:
+2. **Google Auth Platform → Branding** (màn hình đăng nhập Google):
+   - Chọn **External**. Tên app: `Bánh Mì Yap`. Điền email hỗ trợ và email liên hệ.
+   - **Application home page**: `https://banhmiyap.pages.dev/`
+   - **Application privacy policy link**: `https://banhmiyap.pages.dev/privacy.html` (Google bắt buộc có trang này mới cho mở công khai).
+   - **Authorized domains**: `banhmiyap.pages.dev` và `<mã-project>.supabase.co`.
+   - **Không tải logo lên**: có logo thì Google bắt gửi duyệt.
+   - Bấm **Save**.
+3. **Clients → Create client**:
    - Loại: **Web application**
    - **Authorized redirect URIs**: `https://<mã-project>.supabase.co/auth/v1/callback` (lấy đúng địa chỉ hiện trong Supabase → Providers → Google).
-4. Chép **Client ID** và **Client secret** vào Supabase → **Authentication → Providers → Google**, bật lên và lưu.
+4. **Audience → Publish app → Confirm** để ai có tài khoản Google cũng đăng nhập được (trạng thái chuyển thành **In production**). Chỉ dùng email và hồ sơ cơ bản nên Google không cần xét duyệt.
+5. Trong Supabase → **Authentication → Sign In / Providers → Google**:
+   - Bật **Enable Sign in with Google**.
+   - Dán **Client ID** vào ô **Client IDs** và **Client secret** vào ô của nó.
+   - Bấm **Save**, rồi mở lại để chắc công tắc vẫn bật và ô Client ID không trống. (Nếu thiếu, nút Google báo lỗi "provider is not enabled".)
 
-## 4. Cloudflare — đưa web lên mạng 🔐
+## 4. Cloudflare Pages — đưa web lên mạng 🔐
 
 1. Sửa file `public/config.js` trong repo GitHub (bấm biểu tượng bút chì):
    - `supabaseUrl`: Project URL
@@ -71,33 +77,43 @@ Các bước có ký hiệu 🔐 là bước bạn phải tự đăng nhập ho�
 
    Bấm **Commit**.
 2. Vào <https://dash.cloudflare.com/sign-up>, tạo tài khoản bằng Gmail mới. Chọn gói **Free**.
-3. **Workers & Pages → Create → Import a repository**:
-   - Kết nối GitHub, chọn repo `banhmiyap`.
+3. **Workers & Pages → Create → Pages → Import an existing Git repository**:
+   - Kết nối GitHub (cho phép app **Cloudflare Pages** đọc repo), chọn repo `banhmiyap`, bấm **Begin setup**.
+   - **Project name**: `banhmiyap`. Dòng bên dưới sẽ báo địa chỉ, ví dụ `banhmiyap.pages.dev`. **Tên này không đổi được sau khi tạo**; nếu tên đã có người dùng, Cloudflare thêm vài ký tự vào sau.
+   - **Production branch**: `main`
+   - **Framework preset**: None
    - **Build command**: để trống
-   - **Deploy command**: `npx wrangler deploy`
-   - Bấm **Deploy**.
-4. Vài phút sau web chạy ở `https://banhmiyap.<tên-tài-khoản>.workers.dev`. Quay lại Supabase bước 2.5 để điền đúng địa chỉ này.
+   - **Build output directory**: `public`
+   - Bấm **Save and Deploy**.
+4. Khoảng 1 phút sau web chạy ở `https://banhmiyap.pages.dev`. Quay lại Supabase bước 2.5 và Google bước 3.2 để điền đúng địa chỉ này.
 
 Từ giờ, mỗi lần repo có thay đổi (kể cả giọng đọc mới), Cloudflare tự đưa bản mới lên.
 
+> File `wrangler.jsonc` trong repo dành cho cách khác: chạy bằng **Cloudflare Workers** (Import a repository ở tab Workers, Deploy command `npx wrangler deploy`). Cách đó cho địa chỉ dài hơn, dạng `banhmiyap.<tên-tài-khoản>.workers.dev`. Cloudflare Pages bỏ qua file này.
+
 ## 5. Giọng đọc VieNeu-TTS (3 miền)
 
-1. Trên GitHub: **Settings → Secrets and variables → Actions → New repository secret**, thêm:
+1. Không cần cài gì thêm: tác vụ tự đọc bài học **đã xuất bản** bằng khoá công khai trong `public/config.js`.
+   Muốn có giọng cho cả bài **nháp** (chưa xuất bản), thêm 2 secret trên GitHub: **Settings → Secrets and variables → Actions → New repository secret**:
    - `SUPABASE_URL`: Project URL
-   - `SUPABASE_SECRET_KEY`: Secret key của Supabase
-2. **Actions → Generate voices → Run workflow**. Lần đầu mất khoảng 1–2 giờ (khoảng 880 câu × 3 miền, có câu dùng chung). Xong là bài học có giọng.
+   - `SUPABASE_SECRET_KEY`: Secret key của Supabase. Copy bằng **nút copy** cạnh khoá trong Supabase → API Keys (đừng bôi đen chữ, vì bản hiện trên màn hình bị che bằng dấu chấm).
+
+   Nếu secret sai, tác vụ vẫn chạy bằng khoá công khai và ghi cảnh báo trong log.
+2. **Actions → Generate voices → Run workflow**. Lần đầu mất khoảng 10–15 phút (881 câu cho 3 miền, có câu dùng chung). Xong là bài học có giọng.
 3. Tác vụ tự chạy **mỗi đêm lúc 2 giờ sáng**:
    - Admin thêm hay sửa câu nào thì sáng hôm sau câu đó có giọng.
    - Tác vụ này cũng giữ cho Supabase luôn có hoạt động, nên project không bị tạm dừng.
 
 ## 6. Biến tài khoản của bạn thành admin
 
-1. Vào web, đăng ký bằng Gmail mới (hoặc Google).
-2. Trong Supabase → **SQL Editor**, chạy câu sau (thay email của bạn):
+1. Vào web, bấm **Tiếp tục với Google** bằng Gmail mới. Nên làm sớm: web không bắt xác nhận email, nên người khác có thể đăng ký trước bằng email của bạn.
+2. Trong Supabase → **SQL Editor**, chạy câu sau (thay email của bạn). Câu này chỉ cấp quyền khi tài khoản đó đăng nhập qua Google:
 
    ```sql
    update public.profiles set role = 'admin'
-   where id = (select id from auth.users where email = 'email-cua-ban@gmail.com');
+   where id = (select u.id from auth.users u
+                 join auth.identities i on i.user_id = u.id and i.provider = 'google'
+                where u.email = 'email-cua-ban@gmail.com');
    ```
 
 3. Tải lại web: menu **Admin / Quản trị** xuất hiện. Từ đó bạn cấp quyền admin cho người khác ở mục **Người dùng**.
@@ -117,4 +133,4 @@ Từ giờ, mỗi lần repo có thay đổi (kể cả giọng đọc mới), C
 - **Supabase tạm dừng** project sau 1 tuần không có hoạt động. Tác vụ giọng đọc chạy hằng đêm đã giữ cho project hoạt động.
 - **Giọng câu mới không có ngay:** câu mới có giọng sau lượt tạo giọng tiếp theo (mỗi đêm, hoặc bấm chạy tay).
 - **Miền Trung** chỉ có 1 giọng nữ và 1 giọng nam trong VieNeu-TTS.
-- **Địa chỉ web** dạng `*.workers.dev` là miễn phí. Tên miền riêng thì phải mua.
+- **Địa chỉ web** dạng `*.pages.dev` là miễn phí. Tên miền riêng (vd `.com`) thì phải trả tiền mỗi năm.
