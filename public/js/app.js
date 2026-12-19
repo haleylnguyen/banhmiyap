@@ -154,10 +154,24 @@ function authView(mode) {
   const name = h('input', { type: 'text', autocomplete: 'name', maxLength: 40, required: true });
   const email = h('input', { type: 'email', autocomplete: 'email', required: true });
   const pw = h('input', { type: 'password', autocomplete: isUp ? 'new-password' : 'current-password', minLength: 8, required: true });
+  // Eye button to show / hide what was typed (static, trusted SVG markup).
+  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a10.8 10.8 0 0 0 5.4-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  const SHOW = 'Show password · Hiện mật khẩu', HIDE = 'Hide password · Ẩn mật khẩu';
+  const setShown = (on) => {
+    pw.type = on ? 'text' : 'password';
+    pwToggle.innerHTML = on ? EYE_OFF : EYE;
+    pwToggle.setAttribute('aria-pressed', String(on));
+    pwToggle.setAttribute('aria-label', on ? HIDE : SHOW);
+    pwToggle.title = on ? HIDE : SHOW;
+  };
+  const pwToggle = h('button.pw-toggle', { type: 'button', html: EYE, 'aria-pressed': 'false', 'aria-label': SHOW, title: SHOW,
+    onclick: (e) => { e.preventDefault(); setShown(pw.type === 'password'); pw.focus(); } });
   const submit = h('button.btn.big.full', { type: 'submit' }, isUp ? b('sign_up') : b('sign_in'));
   const form = h('form.auth-form', { onsubmit: async (e) => {
     e.preventDefault();
     clear(err);
+    setShown(false); // hide the password again before sending
     busy(submit, true);
     try {
       if (isUp) {
@@ -168,7 +182,7 @@ function authView(mode) {
   } },
   isUp ? h('label', b('name'), name) : null,
   h('label', b('email'), email),
-  h('label', b('password'), pw),
+  h('label', b('password'), h('div.pw-wrap', pw, pwToggle)),
   isUp ? h('p.hint', b('pw_hint')) : null,
   err, submit);
   // Left (top on phones): the real bánh mì, a greeting and three reasons to sign up. Right: the form.
