@@ -98,7 +98,7 @@ function giftStrip() {
     h('a.gift-link', { href: '#/support' }, bie('See the thank-you gifts for supporters', 'Xem quà cảm ơn cho người ủng hộ')));
 }
 function footer() {
-  return h('footer.site-foot', h('p', h('a', { href: '#/about' }, bie('About', 'Giới thiệu')), ' · ', h('a', { href: '#/mailbox' }, '📮 ', bie('Mailbox', 'Hộp thư góp ý')), ' · ', h('a', { href: '#/support' }, '💛 ', bie('Support', 'Ủng hộ'))), h('p.muted', b('footer')));
+  return h('footer.site-foot', h('p', h('a', { href: '#/about' }, bie('About', 'Giới thiệu')), ' · ', h('a', { href: '#/mailbox' }, '📮 ', bie('Mailbox', 'Hộp thư góp ý')), ' · ', h('a', { href: '#/support' }, '💛 ', bie('Support', 'Ủng hộ')), ' · ', h('a', { href: 'privacy.html' }, bie('Privacy', 'Quyền riêng tư'))), h('p.muted', b('footer')));
 }
 function announcement() {
   const en = state.settings.announcement_en, v = state.settings.announcement_vi;
@@ -184,7 +184,7 @@ function authView(mode) {
     h('h1', isUp ? b('sign_up') : b('sign_in')),
     h('button.btn.big.full.google', { onclick: async (e) => { const btn = e.currentTarget; busy(btn, true); try { await api.signInGoogle(); } catch (ex) { err.textContent = ex.message; busy(btn, false); } } },
       h('span.g', 'G'), b('with_google')),
-    h('p.auth-note', '💛 ', bie('Free — I only use your name and email to save your progress.', 'Miễn phí — mình chỉ dùng tên và email để lưu tiến độ của bạn.')),
+    h('p.auth-note', '💛 ', bie('Free — I only use your name and email to save your progress.', 'Miễn phí — mình chỉ dùng tên và email để lưu tiến độ của bạn.'), ' ', h('a', { href: 'privacy.html' }, bie('Privacy', 'Quyền riêng tư'))),
     h('div.or', h('span', b('or'))),
     form,
     h('p.switch', isUp ? b('have_account') : b('no_account'), ' ', h('a', { href: isUp ? '#/login' : '#/signup' }, isUp ? b('sign_in') : b('sign_up'))))), { wide: true });
