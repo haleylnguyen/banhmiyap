@@ -48,7 +48,8 @@ jobs:
         if: steps.plan.outputs.missing != '0'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install --quiet "vieneu==3.8.7"
+          # tokenizers 1.0 removed Tokenizer.encode, which VieNeu 3.8.7 still uses
+          pip install --quiet "vieneu==3.8.7" "tokenizers>=0.20,<1"
 
       - name: Record the missing clips
         if: steps.plan.outputs.missing != '0'
