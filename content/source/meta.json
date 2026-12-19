@@ -1,0 +1,461 @@
+{
+ "characters": [
+  {
+   "key": "lan",
+   "name": "Lan",
+   "gender": "f",
+   "emoji": "👩‍🏫",
+   "role_en": "Your guide",
+   "role_vi": "Người dẫn bài",
+   "voices": {
+    "north": "Trúc Ly",
+    "central": "Ngọc Trân",
+    "south": "Thùy Dung"
+   }
+  },
+  {
+   "key": "mai",
+   "name": "Mai",
+   "gender": "f",
+   "emoji": "👧",
+   "role_en": "A young friend",
+   "role_vi": "Bạn trẻ",
+   "voices": {
+    "north": "Ngọc Huyền",
+    "central": "Ngọc Trân",
+    "south": "Kim Thanh"
+   }
+  },
+  {
+   "key": "ba-hoa",
+   "name": "Bà Hoa",
+   "gender": "f",
+   "emoji": "👵",
+   "role_en": "Grandma Hoa",
+   "role_vi": "Bà Hoa",
+   "voices": {
+    "north": "Ngọc Linh",
+    "central": "Ngọc Trân",
+    "south": "Thục Đoan"
+   }
+  },
+  {
+   "key": "minh",
+   "name": "Minh",
+   "gender": "m",
+   "emoji": "👨‍🏫",
+   "role_en": "Your guide",
+   "role_vi": "Người dẫn bài",
+   "voices": {
+    "north": "Phạm Tuyên",
+    "central": "Quang Sơn",
+    "south": "Minh Triết"
+   }
+  },
+  {
+   "key": "nam",
+   "name": "Nam",
+   "gender": "m",
+   "emoji": "👦",
+   "role_en": "A young friend",
+   "role_vi": "Bạn trẻ",
+   "voices": {
+    "north": "Xuân Vĩnh",
+    "central": "Quang Sơn",
+    "south": "Adam"
+   }
+  },
+  {
+   "key": "ong-hung",
+   "name": "Ông Hùng",
+   "gender": "m",
+   "emoji": "👴",
+   "role_en": "Grandpa Hùng",
+   "role_vi": "Ông Hùng",
+   "voices": {
+    "north": "Thanh Bình",
+    "central": "Quang Sơn",
+    "south": "Thái Sơn"
+   }
+  }
+ ],
+ "badges": [
+  {
+   "code": "first-bite",
+   "emoji": "🥖",
+   "name_en": "First bite",
+   "name_vi": "Miếng đầu tiên",
+   "description_en": "Finish your first lesson.",
+   "description_vi": "Hoàn thành bài học đầu tiên.",
+   "rule": "lessons",
+   "threshold": 1
+  },
+  {
+   "code": "hungry",
+   "emoji": "🍜",
+   "name_en": "Getting hungry",
+   "name_vi": "Bắt đầu thấy đói",
+   "description_en": "Finish 5 lessons.",
+   "description_vi": "Hoàn thành 5 bài học.",
+   "rule": "lessons",
+   "threshold": 5
+  },
+  {
+   "code": "full-meal",
+   "emoji": "🍱",
+   "name_en": "Full meal",
+   "name_vi": "No căng bụng",
+   "description_en": "Finish 10 lessons.",
+   "description_vi": "Hoàn thành 10 bài học.",
+   "rule": "lessons",
+   "threshold": 10
+  },
+  {
+   "code": "warm",
+   "emoji": "🔥",
+   "name_en": "Still warm",
+   "name_vi": "Còn nóng hổi",
+   "description_en": "Learn 3 days in a row.",
+   "description_vi": "Học 3 ngày liên tiếp.",
+   "rule": "streak",
+   "threshold": 3
+  },
+  {
+   "code": "spicy-week",
+   "emoji": "🌶️",
+   "name_en": "Spicy week",
+   "name_vi": "Tuần cay xè",
+   "description_en": "Learn 7 days in a row.",
+   "description_vi": "Học 7 ngày liên tiếp.",
+   "rule": "streak",
+   "threshold": 7
+  },
+  {
+   "code": "xp-100",
+   "emoji": "⭐",
+   "name_en": "100 XP",
+   "name_vi": "100 XP",
+   "description_en": "Earn 100 XP.",
+   "description_vi": "Đạt 100 XP.",
+   "rule": "xp",
+   "threshold": 100
+  },
+  {
+   "code": "xp-500",
+   "emoji": "🌟",
+   "name_en": "500 XP",
+   "name_vi": "500 XP",
+   "description_en": "Earn 500 XP.",
+   "description_vi": "Đạt 500 XP.",
+   "rule": "xp",
+   "threshold": 500
+  },
+  {
+   "code": "flawless",
+   "emoji": "💯",
+   "name_en": "Flawless",
+   "name_vi": "Không sai câu nào",
+   "description_en": "Finish a lesson with no mistakes.",
+   "description_vi": "Hoàn thành một bài không sai câu nào.",
+   "rule": "perfect",
+   "threshold": 1
+  },
+  {
+   "code": "master-chef",
+   "emoji": "👩‍🍳",
+   "name_en": "Master chef",
+   "name_vi": "Đầu bếp chính",
+   "description_en": "Finish 5 lessons with no mistakes.",
+   "description_vi": "Hoàn thành 5 bài không sai câu nào.",
+   "rule": "perfect",
+   "threshold": 5
+  },
+  {
+   "code": "supporter-1",
+   "emoji": "🥖",
+   "name_en": "Bánh Mì Lover",
+   "name_vi": "Fan Bánh Mì",
+   "description_en": "Bought the team a bánh mì. Thank you!",
+   "description_vi": "Đã mời team một ổ bánh mì. Cảm ơn bạn!",
+   "rule": "supporter",
+   "threshold": 1
+  },
+  {
+   "code": "supporter-3",
+   "emoji": "👩‍🍳",
+   "name_en": "Bánh Mì Expert",
+   "name_vi": "Chuyên gia Bánh Mì",
+   "description_en": "Supported Bánh Mì Yap 3 times.",
+   "description_vi": "Ủng hộ Bánh Mì Yap 3 lần.",
+   "rule": "supporter",
+   "threshold": 3
+  },
+  {
+   "code": "supporter-5",
+   "emoji": "👑",
+   "name_en": "Bánh Mì Legend",
+   "name_vi": "Huyền thoại Bánh Mì",
+   "description_en": "Supported Bánh Mì Yap 5 times.",
+   "description_vi": "Ủng hộ Bánh Mì Yap 5 lần.",
+   "rule": "supporter",
+   "threshold": 5
+  },
+  {
+   "code": "supporter-10",
+   "emoji": "🏆",
+   "name_en": "Golden Bánh Mì Shop",
+   "name_vi": "Tiệm Bánh Mì Vàng",
+   "description_en": "Supported Bánh Mì Yap 10 times. You keep the oven warm!",
+   "description_vi": "Ủng hộ Bánh Mì Yap 10 lần. Bạn giữ cho lò bánh luôn nóng!",
+   "rule": "supporter",
+   "threshold": 10
+  }
+ ],
+ "demo_lessons": {
+  "beginner": "greetings",
+  "advanced": "idioms"
+ },
+ "units": [
+  {
+   "emoji": "👋",
+   "title_en": "Hello!",
+   "title_vi": "Xin chào!",
+   "description_en": "Greetings, thank you and the pronouns that make Vietnamese polite.",
+   "description_vi": "Chào hỏi, cảm ơn và cách xưng hô cho lễ phép.",
+   "level": "A1",
+   "code": "A1-1",
+   "lessons": [
+    {
+     "key": "greetings",
+     "code": "A1-1.1",
+     "title_en": "Greetings",
+     "title_vi": "Chào hỏi",
+     "intro_en": "Say hello, thank you and goodbye the Vietnamese way.",
+     "intro_vi": "Nói xin chào, cảm ơn và tạm biệt như người Việt."
+    },
+    {
+     "key": "pronouns",
+     "code": "A1-1.2",
+     "title_en": "Anh, chị, em",
+     "title_vi": "Anh, chị, em",
+     "intro_en": "In Vietnamese, 'I' and 'you' depend on who you are talking to.",
+     "intro_vi": "Trong tiếng Việt, 'tôi' và 'bạn' thay đổi theo người mình nói chuyện."
+    }
+   ]
+  },
+  {
+   "emoji": "🙋",
+   "title_en": "Getting to know you",
+   "title_vi": "Làm quen",
+   "description_en": "Names, where you're from, and the regional 'where are you going?'",
+   "description_vi": "Tên, quê quán và câu 'đi đâu đấy?' của từng miền.",
+   "level": "A1",
+   "code": "A1-2",
+   "lessons": [
+    {
+     "key": "names",
+     "code": "A1-2.1",
+     "title_en": "What's your name?",
+     "title_vi": "Bạn tên gì?",
+     "intro_en": "Introduce yourself and ask someone's name.",
+     "intro_vi": "Giới thiệu bản thân và hỏi tên người khác."
+    },
+    {
+     "key": "regions",
+     "code": "A1-2.2",
+     "title_en": "Where are you off to?",
+     "title_vi": "Đi đâu đấy?",
+     "intro_en": "Hear how North, Centre and South say the same friendly question.",
+     "intro_vi": "Nghe ba miền nói cùng một câu hỏi thân mật."
+    }
+   ]
+  },
+  {
+   "emoji": "🔢",
+   "title_en": "Numbers & money",
+   "title_vi": "Số đếm & tiền",
+   "description_en": "Count to ten and ask the price at the market.",
+   "description_vi": "Đếm đến mười và hỏi giá ở chợ.",
+   "level": "A1",
+   "code": "A1-3",
+   "lessons": [
+    {
+     "key": "numbers",
+     "code": "A1-3.1",
+     "title_en": "One to ten",
+     "title_vi": "Một đến mười",
+     "intro_en": "Ten numbers, six tones — listen closely!",
+     "intro_vi": "Mười con số, sáu thanh điệu — nghe kỹ nhé!"
+    },
+    {
+     "key": "market",
+     "code": "A1-3.2",
+     "title_en": "How much is it?",
+     "title_vi": "Bao nhiêu tiền?",
+     "intro_en": "Ask prices and react like a local.",
+     "intro_vi": "Hỏi giá và phản ứng như người bản xứ."
+    }
+   ]
+  },
+  {
+   "emoji": "🍜",
+   "title_en": "Food & drinks",
+   "title_vi": "Đồ ăn & thức uống",
+   "description_en": "Order phở, bánh mì and the famous iced coffee.",
+   "description_vi": "Gọi phở, bánh mì và cà phê sữa đá.",
+   "level": "A1",
+   "code": "A1-4",
+   "lessons": [
+    {
+     "key": "food",
+     "code": "A1-4.1",
+     "title_en": "Phở and bánh mì",
+     "title_vi": "Phở và bánh mì",
+     "intro_en": "Order the two dishes everyone knows.",
+     "intro_vi": "Gọi hai món ai cũng biết."
+    },
+    {
+     "key": "drinks",
+     "code": "A1-4.2",
+     "title_en": "Drinks",
+     "title_vi": "Thức uống",
+     "intro_en": "Iced coffee, iced tea and how to ask for a glass.",
+     "intro_vi": "Cà phê sữa đá, trà đá và cách gọi một ly."
+    }
+   ]
+  },
+  {
+   "emoji": "👨‍👩‍👧",
+   "title_en": "Family",
+   "title_vi": "Gia đình",
+   "description_en": "Mum, dad and grandparents — in three regional flavours.",
+   "description_vi": "Bố mẹ, ông bà — theo cách gọi của ba miền.",
+   "level": "A1",
+   "code": "A1-5",
+   "lessons": [
+    {
+     "key": "family",
+     "code": "A1-5.1",
+     "title_en": "My family",
+     "title_vi": "Gia đình tôi",
+     "intro_en": "Name your family members — each region says it a little differently.",
+     "intro_vi": "Gọi tên người thân — mỗi miền gọi một chút khác nhau."
+    }
+   ]
+  },
+  {
+   "emoji": "🧧",
+   "title_en": "Tết",
+   "title_vi": "Tết",
+   "description_en": "Wishes, lucky money and sticky rice cakes for the Lunar New Year.",
+   "description_vi": "Lời chúc, lì xì và bánh chưng, bánh tét ngày Tết.",
+   "level": "A1",
+   "code": "A1-6",
+   "lessons": [
+    {
+     "key": "tet",
+     "code": "A1-6.1",
+     "title_en": "Happy New Year!",
+     "title_vi": "Chúc mừng năm mới!",
+     "intro_en": "Everything you need to say at Tết.",
+     "intro_vi": "Những câu cần nói ngày Tết."
+    }
+   ]
+  },
+  {
+   "level": "A2",
+   "code": "A2-1",
+   "emoji": "🛵",
+   "title_en": "Getting around",
+   "title_vi": "Đi lại",
+   "description_en": "Ask the way and get a ride.",
+   "description_vi": "Hỏi đường và đi xe.",
+   "lessons": [
+    {
+     "key": "directions",
+     "code": "A2-1.1",
+     "title_en": "Asking the way",
+     "title_vi": "Hỏi đường",
+     "intro_en": "Ask where things are and follow the answer.",
+     "intro_vi": "Hỏi chỗ và hiểu lời chỉ đường."
+    }
+   ]
+  },
+  {
+   "level": "B1",
+   "code": "B1-1",
+   "emoji": "📖",
+   "title_en": "Telling stories",
+   "title_vi": "Kể chuyện",
+   "description_en": "Talk about what happened — no tenses needed.",
+   "description_vi": "Kể chuyện đã qua mà không cần chia động từ.",
+   "lessons": [
+    {
+     "key": "weekend",
+     "code": "B1-1.1",
+     "title_en": "My weekend",
+     "title_vi": "Cuối tuần của tôi",
+     "intro_en": "Tell a friend about your weekend trip.",
+     "intro_vi": "Kể cho bạn nghe chuyến đi cuối tuần."
+    }
+   ]
+  },
+  {
+   "level": "B2",
+   "code": "B2-1",
+   "emoji": "💬",
+   "title_en": "Sharing opinions",
+   "title_vi": "Nêu ý kiến",
+   "description_en": "Give your view and disagree politely.",
+   "description_vi": "Nói ý kiến và phản biện lịch sự.",
+   "lessons": [
+    {
+     "key": "opinions",
+     "code": "B2-1.1",
+     "title_en": "In my view…",
+     "title_vi": "Theo tôi thì…",
+     "intro_en": "Give your opinion in a meeting — and keep everyone's face.",
+     "intro_vi": "Nêu ý kiến trong cuộc họp mà vẫn giữ thể diện cho mọi người."
+    }
+   ]
+  },
+  {
+   "level": "C1",
+   "code": "C1-1",
+   "emoji": "🐃",
+   "title_en": "Idioms & proverbs",
+   "title_vi": "Thành ngữ & tục ngữ",
+   "description_en": "Sound native with sayings from the rice fields.",
+   "description_vi": "Nói như người bản xứ với thành ngữ từ đồng ruộng.",
+   "lessons": [
+    {
+     "key": "idioms",
+     "code": "C1-1.1",
+     "title_en": "Everyday idioms",
+     "title_vi": "Thành ngữ hằng ngày",
+     "intro_en": "Four idioms you'll hear every week — and when to use them.",
+     "intro_vi": "Bốn thành ngữ tuần nào cũng nghe — và khi nào thì dùng."
+    }
+   ]
+  },
+  {
+   "level": "C2",
+   "code": "C2-1",
+   "emoji": "📜",
+   "title_en": "Folk poetry & literature",
+   "title_vi": "Ca dao & văn chương",
+   "description_en": "Quote ca dao and classic verse naturally.",
+   "description_vi": "Trích ca dao, thơ cổ một cách tự nhiên.",
+   "lessons": [
+    {
+     "key": "cadao",
+     "code": "C2-1.1",
+     "title_en": "Ca dao in daily life",
+     "title_vi": "Ca dao trong đời thường",
+     "intro_en": "Use folk verses to thank, comfort and unite people.",
+     "intro_vi": "Dùng ca dao để cảm ơn, an ủi và gắn kết mọi người."
+    }
+   ]
+  }
+ ]
+}

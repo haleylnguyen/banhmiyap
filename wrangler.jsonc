@@ -1,0 +1,10 @@
+// Cloudflare Workers: static site only (no server code), served from ./public.
+// Requests for static files are free and unlimited on the Workers Free plan.
+{
+  "name": "banhmiyap",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -1,0 +1,710 @@
+{
+ "greetings": {
+  "quiz": {
+   "q_en": "You visit a Vietnamese family. Who do you greet first?",
+   "q_vi": "Bạn đến thăm một gia đình người Việt. Bạn chào ai trước?",
+   "options": [
+    {
+     "en": "The oldest person",
+     "vi": "Người lớn tuổi nhất"
+    },
+    {
+     "en": "The youngest child",
+     "vi": "Em bé nhỏ nhất"
+    },
+    {
+     "en": "Only whoever opens the door",
+     "vi": "Chỉ người ra mở cửa"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "Respect for elders runs deep: greet grandparents and parents first, often with a small nod.",
+   "explain_vi": "Kính trên nhường dưới: chào ông bà, bố mẹ trước, thường kèm một cái cúi đầu nhẹ."
+  },
+  "card": {
+   "emoji": "🙏",
+   "title_en": "Respect starts with a greeting",
+   "title_vi": "Lễ phép bắt đầu từ lời chào",
+   "body_en": "Children are taught to greet every adult they meet, starting with the oldest. A small nod, a smile and using both hands to give or receive something (a gift, money, a business card) all show respect.",
+   "body_vi": "Trẻ em được dạy phải chào mọi người lớn, bắt đầu từ người lớn tuổi nhất. Cúi đầu nhẹ, mỉm cười và đưa, nhận đồ bằng hai tay (quà, tiền, danh thiếp) đều là cách thể hiện sự lễ phép.",
+   "stamp": "Hồ Gươm"
+  },
+  "roleplay": {
+   "scenario_en": "You visit your friend Mai's family. Her grandmother opens the door.",
+   "scenario_vi": "Bạn đến nhà Mai chơi. Bà của Mai ra mở cửa.",
+   "me": "lan",
+   "turns": [
+    {
+     "npc": {
+      "speaker": "ba-hoa",
+      "vi": {
+       "north": "Cháu đến chơi đấy à?",
+       "central": "Cháu đến chơi đó à?",
+       "south": "Con tới chơi hả?"
+      }
+     },
+     "options": [
+      {
+       "vi": "Cháu chào bà ạ!",
+       "en": "Hello, grandma! (respectful)",
+       "face": 2,
+       "why_en": "'Cháu' + 'bà' + 'ạ' — perfectly respectful.",
+       "why_vi": "'Cháu' + 'bà' + 'ạ' — rất lễ phép."
+      },
+      {
+       "vi": "Xin chào!",
+       "en": "Hello!",
+       "face": 0,
+       "why_en": "Polite, but stiff with an elder: add 'bà' and 'ạ'.",
+       "why_vi": "Lịch sự nhưng hơi cứng với người lớn tuổi: nên thêm 'bà' và 'ạ'."
+      },
+      {
+       "vi": "Chào em!",
+       "en": "Hi, little one!",
+       "face": -2,
+       "why_en": "'Em' is for someone younger — very awkward with a grandmother!",
+       "why_vi": "'Em' dùng cho người nhỏ tuổi hơn — gọi bà như vậy rất kỳ!"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "pronouns": {
+  "quiz": {
+   "q_en": "'I' and 'you' in Vietnamese change according to…",
+   "q_vi": "'Tôi' và 'bạn' trong tiếng Việt thay đổi theo…",
+   "options": [
+    {
+     "en": "Age and relationship",
+     "vi": "Tuổi tác và mối quan hệ"
+    },
+    {
+     "en": "The weather",
+     "vi": "Thời tiết"
+    },
+    {
+     "en": "The time of day",
+     "vi": "Giờ trong ngày"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "You pick family words by age: someone a bit older is 'anh' or 'chị', and you call yourself 'em'.",
+   "explain_vi": "Mình chọn từ xưng hô theo tuổi: người lớn hơn một chút là 'anh' hoặc 'chị', còn mình xưng 'em'."
+  },
+  "card": {
+   "emoji": "👨‍👩‍👧",
+   "title_en": "Everyone is family",
+   "title_vi": "Ai cũng là người nhà",
+   "body_en": "Vietnamese uses family words as pronouns, even with strangers: anh, chị, em, cô, chú, bác, ông, bà. A young waiter is 'em', the lady at the market may be 'cô' or 'chị', an elderly man is 'ông' or 'bác'. When unsure, choose the more respectful one.",
+   "body_vi": "Tiếng Việt dùng từ chỉ người trong gia đình để xưng hô, kể cả với người lạ: anh, chị, em, cô, chú, bác, ông, bà. Bạn phục vụ trẻ tuổi là 'em', cô bán hàng ở chợ có thể là 'cô' hoặc 'chị', ông cụ là 'ông' hoặc 'bác'. Khi không chắc, hãy chọn cách gọi lễ phép hơn.",
+   "stamp": "Huế"
+  },
+  "roleplay": {
+   "scenario_en": "At a café, you (in your twenties) order from a young waiter.",
+   "scenario_vi": "Ở quán cà phê, bạn (khoảng hai mươi tuổi) gọi người phục vụ trẻ.",
+   "me": "lan",
+   "turns": [
+    {
+     "npc": {
+      "speaker": "nam",
+      "vi": {
+       "north": "Anh chị dùng gì ạ?",
+       "central": "Anh chị dùng chi ạ?",
+       "south": "Anh chị uống gì ạ?"
+      }
+     },
+     "options": [
+      {
+       "vi": "Em ơi, cho chị một cà phê sữa đá.",
+       "en": "(to a younger waiter) One iced milk coffee, please.",
+       "face": 2,
+       "why_en": "You call the younger waiter 'em' and yourself 'chị' — natural and friendly.",
+       "why_vi": "Gọi bạn phục vụ trẻ hơn là 'em', xưng 'chị' — tự nhiên và thân thiện."
+      },
+      {
+       "vi": "Ông ơi, cho tôi một cà phê sữa đá.",
+       "en": "Sir (grandpa), one iced milk coffee, please.",
+       "face": -1,
+       "why_en": "'Ông' is for an old man — the young waiter will laugh!",
+       "why_vi": "'Ông' dùng cho người lớn tuổi — bạn phục vụ trẻ sẽ bật cười!"
+      },
+      {
+       "vi": "Một cà phê sữa đá.",
+       "en": "One iced milk coffee.",
+       "face": 0,
+       "why_en": "Understood, but a bit cold without any pronoun.",
+       "why_vi": "Người ta hiểu, nhưng hơi lạnh lùng khi không xưng hô."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "names": {
+  "quiz": {
+   "q_en": "In the name Nguyễn Thị Lan, what do people call her?",
+   "q_vi": "Với tên Nguyễn Thị Lan, mọi người gọi cô ấy là gì?",
+   "options": [
+    {
+     "en": "Lan",
+     "vi": "Lan"
+    },
+    {
+     "en": "Nguyễn",
+     "vi": "Nguyễn"
+    },
+    {
+     "en": "Thị",
+     "vi": "Thị"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "The family name comes first and the given name last. People use the given name with a pronoun: 'chị Lan'.",
+   "explain_vi": "Họ đứng trước, tên đứng sau. Mọi người gọi bằng tên kèm cách xưng hô: 'chị Lan'."
+  },
+  "card": {
+   "emoji": "📛",
+   "title_en": "Family name first",
+   "title_vi": "Họ trước, tên sau",
+   "body_en": "A Vietnamese name is family name + middle name + given name, e.g. Nguyễn Văn Minh. Nguyễn is by far the most common family name. Friends, teachers and even presidents are called by their given name: 'anh Minh', 'cô Lan'.",
+   "body_vi": "Tên người Việt gồm họ, tên đệm và tên, ví dụ Nguyễn Văn Minh. Nguyễn là họ phổ biến nhất. Bạn bè, thầy cô, kể cả lãnh đạo đều được gọi bằng tên: 'anh Minh', 'cô Lan'.",
+   "stamp": "Sài Gòn"
+  },
+  "roleplay": null
+ },
+ "regions": {
+  "quiz": {
+   "q_en": "A neighbour asks 'Đi đâu đấy?'. What is it, usually?",
+   "q_vi": "Hàng xóm hỏi 'Đi đâu đấy?'. Câu này thường là gì?",
+   "options": [
+    {
+     "en": "A friendly greeting — a vague answer is fine",
+     "vi": "Một lời chào thân mật, trả lời chung chung cũng được"
+    },
+    {
+     "en": "A demand to know your plans",
+     "vi": "Một yêu cầu phải kể kế hoạch"
+    },
+    {
+     "en": "A rude question",
+     "vi": "Một câu hỏi bất lịch sự"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "It's like 'How are you?' in English: 'Đi chợ' (to the market) or 'Đi chơi' (out) is a perfect answer.",
+   "explain_vi": "Câu này giống 'How are you?' trong tiếng Anh: trả lời 'Đi chợ' hay 'Đi chơi' là được."
+  },
+  "card": {
+   "emoji": "🗺️",
+   "title_en": "Three regions, one language",
+   "title_vi": "Ba miền, một tiếng nói",
+   "body_en": "The North (Hà Nội), the Centre (Huế, Đà Nẵng) and the South (Sài Gòn) each have their own accent and some of their own words, yet everyone understands each other. Pick the accent you want to hear in your Profile.",
+   "body_vi": "Miền Bắc (Hà Nội), miền Trung (Huế, Đà Nẵng) và miền Nam (Sài Gòn) có giọng và một số từ riêng, nhưng ai cũng hiểu nhau. Bạn chọn giọng muốn nghe trong trang Hồ sơ.",
+   "stamp": "Đà Nẵng"
+  },
+  "roleplay": null
+ },
+ "numbers": {
+  "quiz": {
+   "q_en": "Which number is widely seen as lucky in Vietnam?",
+   "q_vi": "Ở Việt Nam, số nào thường được coi là may mắn?",
+   "options": [
+    {
+     "en": "9 (chín)",
+     "vi": "9 (chín)"
+    },
+    {
+     "en": "4 (bốn)",
+     "vi": "4 (bốn)"
+    },
+    {
+     "en": "7 (bảy)",
+     "vi": "7 (bảy)"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "Nine stands for lasting good fortune. In the legend of Sơn Tinh and Thủy Tinh, the bride price was an elephant with nine tusks, a rooster with nine spurs and a horse with nine red manes.",
+   "explain_vi": "Số chín tượng trưng cho may mắn lâu dài. Trong truyền thuyết Sơn Tinh – Thủy Tinh, sính lễ là voi chín ngà, gà chín cựa, ngựa chín hồng mao."
+  },
+  "card": {
+   "emoji": "🐘",
+   "title_en": "Nine tusks, nine spurs",
+   "title_vi": "Voi chín ngà, gà chín cựa",
+   "body_en": "To win princess Mị Nương, the Mountain God and the Water God had to bring an elephant with nine tusks, a rooster with nine spurs and a horse with nine red manes. The Mountain God arrived first and won; the angry Water God still sends floods every year — the legend's explanation of the rainy season.",
+   "body_vi": "Để cưới công chúa Mị Nương, Sơn Tinh và Thủy Tinh phải mang voi chín ngà, gà chín cựa, ngựa chín hồng mao. Sơn Tinh đến trước và cưới được nàng; Thủy Tinh tức giận, năm nào cũng dâng nước — truyền thuyết giải thích mùa lũ.",
+   "stamp": "Núi Ba Vì"
+  },
+  "roleplay": null
+ },
+ "market": {
+  "quiz": {
+   "q_en": "Bargaining in Vietnam is…",
+   "q_vi": "Trả giá ở Việt Nam là…",
+   "options": [
+    {
+     "en": "Normal at markets, with a smile — not in fixed-price shops",
+     "vi": "Bình thường ở chợ, nhớ mỉm cười — không làm ở cửa hàng giá cố định"
+    },
+    {
+     "en": "Never done",
+     "vi": "Không bao giờ"
+    },
+    {
+     "en": "Expected everywhere, even in supermarkets",
+     "vi": "Ở đâu cũng phải trả giá, kể cả siêu thị"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "At open markets a friendly bit of bargaining is part of the fun; supermarkets and many shops have fixed prices.",
+   "explain_vi": "Ở chợ, trả giá vui vẻ là chuyện thường; siêu thị và nhiều cửa hàng thì bán đúng giá."
+  },
+  "card": {
+   "emoji": "🛍️",
+   "title_en": "Chợ — the market",
+   "title_vi": "Chợ",
+   "body_en": "Every neighbourhood has a chợ, from huge Bến Thành in Sài Gòn to tiny morning street markets. Go early for the freshest food, greet the sellers, and remember: many prices are in thousands, so '20' usually means 20,000 đồng.",
+   "body_vi": "Khu nào cũng có chợ, từ chợ Bến Thành ở Sài Gòn đến chợ cóc buổi sáng. Đi sớm để mua đồ tươi, chào người bán, và nhớ rằng giá thường tính theo nghìn: '20' thường là 20.000 đồng.",
+   "stamp": "Chợ Bến Thành"
+  },
+  "roleplay": {
+   "scenario_en": "At the market, the fruit seller tells you the price of mangoes.",
+   "scenario_vi": "Ở chợ, cô bán trái cây báo giá xoài.",
+   "me": "lan",
+   "turns": [
+    {
+     "npc": {
+      "speaker": "ba-hoa",
+      "vi": {
+       "north": "Ba mươi nghìn một cân.",
+       "central": "Ba mươi ngàn một ký.",
+       "south": "Ba chục ngàn một ký."
+      }
+     },
+     "options": [
+      {
+       "vi": {
+        "north": "Hai mươi nghìn được không cô?",
+        "central": "Hai mươi ngàn được không cô?",
+        "south": "Hai chục được không cô?"
+       },
+       "en": "Could you do twenty thousand?",
+       "face": 2,
+       "why_en": "A friendly counter-offer with 'cô' — this is how bargaining works.",
+       "why_vi": "Trả giá nhẹ nhàng, có xưng 'cô' — đúng cách trả giá ở chợ."
+      },
+      {
+       "vi": {
+        "north": "Đắt quá! Tôi không mua.",
+        "central": "Mắc quá! Tôi không mua.",
+        "south": "Mắc quá! Tôi không mua."
+       },
+       "en": "Too expensive! I'm not buying.",
+       "face": -1,
+       "why_en": "Abrupt — sellers prefer a smile and a counter-offer.",
+       "why_vi": "Hơi cộc lốc — người bán thích được trả giá vui vẻ hơn."
+      },
+      {
+       "vi": "Dạ, cho cháu một ký.",
+       "en": "Okay, one kilo please.",
+       "face": 1,
+       "why_en": "Polite! But you just paid the full price.",
+       "why_vi": "Lễ phép! Nhưng bạn vừa mua đúng giá người bán đưa ra."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "food": {
+  "quiz": {
+   "q_en": "The bread in bánh mì first came to Vietnam with…",
+   "q_vi": "Bánh mì lần đầu đến Việt Nam cùng với…",
+   "options": [
+    {
+     "en": "The French, in the colonial era",
+     "vi": "Người Pháp, thời thuộc địa"
+    },
+    {
+     "en": "Japanese traders",
+     "vi": "Thương nhân Nhật Bản"
+    },
+    {
+     "en": "Astronauts",
+     "vi": "Các phi hành gia"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "The baguette arrived with the French in the 1800s. Vietnamese bakers made it lighter and crispier and filled it with pâté, cold cuts, pickles, herbs and chilli.",
+   "explain_vi": "Bánh mì theo người Pháp vào Việt Nam từ thế kỷ 19. Thợ làm bánh Việt làm ổ bánh nhẹ và giòn hơn, kẹp pa-tê, chả, đồ chua, rau thơm và ớt."
+  },
+  "card": {
+   "emoji": "🥖",
+   "title_en": "A sandwich with a story",
+   "title_vi": "Ổ bánh mì có câu chuyện",
+   "body_en": "Bánh mì began as French bread and became completely Vietnamese: a crackly crust, a soft inside, and fillings that change from street to street. Sài Gòn has its stacked classics; Hội An's bánh mì shops draw queues every day. My talking bánh mì says: chew slowly, talk lots!",
+   "body_vi": "Bánh mì bắt nguồn từ bánh mì Pháp rồi trở thành món hoàn toàn Việt: vỏ giòn rụm, ruột mềm, nhân thay đổi theo từng góc phố. Sài Gòn có ổ bánh mì đầy ắp nhân; bánh mì Hội An ngày nào cũng có người xếp hàng. Ổ bánh mì biết nói của mình nhắn: nhai chậm, nói nhiều!",
+   "stamp": "Hội An"
+  },
+  "roleplay": null
+ },
+ "drinks": {
+  "quiz": {
+   "q_en": "Vietnam is one of the world's biggest producers of…",
+   "q_vi": "Việt Nam là một trong những nước sản xuất nhiều nhất thế giới về…",
+   "options": [
+    {
+     "en": "Coffee",
+     "vi": "Cà phê"
+    },
+    {
+     "en": "Chocolate",
+     "vi": "Sô-cô-la"
+    },
+    {
+     "en": "Maple syrup",
+     "vi": "Si-rô phong"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "Vietnam is the world's second-largest coffee producer, mostly robusta from the Central Highlands. It's brewed slowly through a small metal filter, the phin.",
+   "explain_vi": "Việt Nam là nước sản xuất cà phê lớn thứ hai thế giới, chủ yếu là cà phê vối (robusta) từ Tây Nguyên, pha chậm bằng phin."
+  },
+  "card": {
+   "emoji": "☕",
+   "title_en": "Cà phê phin",
+   "title_vi": "Cà phê phin",
+   "body_en": "Vietnamese coffee drips slowly from a small metal filter, the phin, into a glass of sweet condensed milk, then gets poured over ice. Coffee shops are where people meet, chat and watch the street go by — often on tiny plastic stools.",
+   "body_vi": "Cà phê Việt nhỏ giọt chậm qua chiếc phin vào ly sữa đặc, rồi đổ lên đá. Quán cà phê là nơi gặp gỡ, tán chuyện và ngắm phố — nhiều khi ngồi trên những chiếc ghế nhựa nhỏ xíu.",
+   "stamp": "Buôn Ma Thuột"
+  },
+  "roleplay": null
+ },
+ "family": {
+  "quiz": {
+   "q_en": "Many Vietnamese homes have a small altar for…",
+   "q_vi": "Nhiều nhà người Việt có một bàn thờ nhỏ để…",
+   "options": [
+    {
+     "en": "Honouring the ancestors",
+     "vi": "Thờ cúng tổ tiên"
+    },
+    {
+     "en": "Football trophies",
+     "vi": "Để cúp bóng đá"
+    },
+    {
+     "en": "Storing rice",
+     "vi": "Đựng gạo"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "Families light incense for their ancestors, especially on the 1st and 15th of each lunar month and on the anniversary of a death (đám giỗ).",
+   "explain_vi": "Các gia đình thắp hương cho tổ tiên, nhất là vào ngày mùng một, ngày rằm âm lịch và ngày giỗ."
+  },
+  "card": {
+   "emoji": "🕯️",
+   "title_en": "Honouring the ancestors",
+   "title_vi": "Thờ cúng tổ tiên",
+   "body_en": "The family altar holds photos of grandparents and great-grandparents, fruit, flowers and incense. On a death anniversary (đám giỗ) the whole family gathers to cook, pray and eat together — one of the most important days of the year.",
+   "body_vi": "Bàn thờ gia đình có ảnh ông bà, cụ kỵ, hoa quả, hoa tươi và nhang. Ngày giỗ, cả nhà tụ họp nấu cỗ, thắp hương và ăn uống cùng nhau — một trong những ngày quan trọng nhất trong năm.",
+   "stamp": "Đền Hùng"
+  },
+  "roleplay": null
+ },
+ "tet": {
+  "quiz": {
+   "q_en": "Tết follows which calendar?",
+   "q_vi": "Tết theo lịch nào?",
+   "options": [
+    {
+     "en": "The lunar calendar",
+     "vi": "Âm lịch"
+    },
+    {
+     "en": "The solar calendar, on 1 January",
+     "vi": "Dương lịch, ngày 1 tháng 1"
+    },
+    {
+     "en": "The school calendar",
+     "vi": "Lịch học"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "Tết Nguyên Đán is the Lunar New Year, usually in late January or February. Families clean their homes, return to their hometowns and visit relatives.",
+   "explain_vi": "Tết Nguyên Đán là Tết âm lịch, thường rơi vào cuối tháng Một hoặc tháng Hai dương lịch. Mọi nhà dọn dẹp, về quê và đi thăm họ hàng."
+  },
+  "card": {
+   "emoji": "🧧",
+   "title_en": "Tết — the biggest holiday",
+   "title_vi": "Tết — dịp lễ lớn nhất",
+   "body_en": "Before Tết, homes are cleaned and decorated with peach blossom in the North and yellow apricot blossom in the South. Children receive lì xì after wishing their elders a happy new year, and the first guest of the year (xông đất) is believed to bring luck for the whole year.",
+   "body_vi": "Trước Tết, nhà cửa được dọn dẹp, trang trí hoa đào ở miền Bắc và hoa mai ở miền Nam. Trẻ con chúc Tết ông bà, bố mẹ rồi nhận lì xì, và người đầu tiên đến nhà (xông đất) được tin là mang may mắn cho cả năm.",
+   "stamp": "Làng đào Nhật Tân"
+  },
+  "roleplay": null
+ },
+ "directions": {
+  "quiz": {
+   "q_en": "A small alley in Đà Nẵng is called…",
+   "q_vi": "Ở Đà Nẵng, con hẻm nhỏ được gọi là…",
+   "options": [
+    {
+     "en": "kiệt",
+     "vi": "kiệt"
+    },
+    {
+     "en": "phố",
+     "vi": "phố"
+    },
+    {
+     "en": "đại lộ",
+     "vi": "đại lộ"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "Small alleys are 'ngõ' in Hà Nội, 'kiệt' in Huế and Đà Nẵng, and 'hẻm' in Sài Gòn.",
+   "explain_vi": "Đường nhỏ trong khu dân cư: Hà Nội gọi là 'ngõ', Huế và Đà Nẵng gọi là 'kiệt', Sài Gòn gọi là 'hẻm'."
+  },
+  "card": {
+   "emoji": "🏘️",
+   "title_en": "Ngõ, kiệt, hẻm",
+   "title_vi": "Ngõ, kiệt, hẻm",
+   "body_en": "Much of city life happens in alleys too narrow for cars: kids play, neighbours chat, and street food carts roll by. The same alley is a 'ngõ' in Hà Nội, a 'kiệt' in Huế and Đà Nẵng and a 'hẻm' in Sài Gòn — and the best phở is often hidden at the end of one.",
+   "body_vi": "Nhiều sinh hoạt của thành phố diễn ra trong những con đường nhỏ xe hơi không vào được: trẻ con chơi đùa, hàng xóm trò chuyện, xe hàng rong đi qua. Hà Nội gọi là 'ngõ', Huế và Đà Nẵng gọi là 'kiệt', Sài Gòn gọi là 'hẻm' — và quán phở ngon nhất thường nằm cuối một con hẻm như thế.",
+   "stamp": "Phố cổ Hà Nội"
+  },
+  "roleplay": null
+ },
+ "weekend": {
+  "quiz": {
+   "q_en": "Vũng Tàu is a favourite weekend beach trip from…",
+   "q_vi": "Vũng Tàu là nơi đi biển cuối tuần quen thuộc của người…",
+   "options": [
+    {
+     "en": "Sài Gòn",
+     "vi": "Sài Gòn"
+    },
+    {
+     "en": "Hà Nội",
+     "vi": "Hà Nội"
+    },
+    {
+     "en": "Huế",
+     "vi": "Huế"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "Vũng Tàu is a couple of hours from Sài Gòn, so its beaches fill up every weekend.",
+   "explain_vi": "Vũng Tàu cách Sài Gòn chừng hai tiếng đi xe, nên cuối tuần nào bãi biển cũng đông."
+  },
+  "card": {
+   "emoji": "🏖️",
+   "title_en": "Weekend getaways",
+   "title_vi": "Đi chơi cuối tuần",
+   "body_en": "Hà Nội families escape to Ba Vì, Tam Đảo or Hạ Long; people from Sài Gòn head to Vũng Tàu or up to cool Đà Lạt. Trips are usually in groups, with lots of photos — and a bag of local treats (quà) for colleagues on Monday.",
+   "body_vi": "Người Hà Nội hay đi Ba Vì, Tam Đảo hay Hạ Long; người Sài Gòn đi Vũng Tàu hoặc lên Đà Lạt cho mát. Thường đi theo nhóm, chụp thật nhiều ảnh, và mang quà về cho đồng nghiệp vào sáng thứ hai.",
+   "stamp": "Vũng Tàu"
+  },
+  "roleplay": null
+ },
+ "opinions": {
+  "quiz": {
+   "q_en": "In a meeting with older colleagues, the polite way to disagree is to…",
+   "q_vi": "Trong cuộc họp với đồng nghiệp lớn tuổi hơn, cách phản biện lịch sự là…",
+   "options": [
+    {
+     "en": "Acknowledge their point first, then add yours",
+     "vi": "Ghi nhận ý của họ trước rồi mới nói ý mình"
+    },
+    {
+     "en": "Say 'You're wrong' straight away",
+     "vi": "Nói ngay 'Anh sai rồi'"
+    },
+    {
+     "en": "Stay silent and complain later",
+     "vi": "Im lặng rồi than phiền sau"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "'Anh nói cũng có lý, nhưng…' keeps everyone's face (thể diện) while you still make your point.",
+   "explain_vi": "'Anh nói cũng có lý, nhưng…' giữ thể diện cho mọi người mà mình vẫn nói được ý của mình."
+  },
+  "card": {
+   "emoji": "🤝",
+   "title_en": "Saving face",
+   "title_vi": "Giữ thể diện",
+   "body_en": "Thể diện — face — matters in every Vietnamese conversation. People rarely say 'no' or 'you're wrong' directly, especially to someone older or more senior. Praise first, suggest rather than correct, and leave the other person a graceful way out.",
+   "body_vi": "Thể diện rất quan trọng trong giao tiếp của người Việt. Người ta ít khi nói thẳng 'không' hay 'anh sai rồi', nhất là với người lớn tuổi hoặc cấp trên. Khen trước, gợi ý thay vì sửa sai, và luôn chừa cho người kia một lối ra nhẹ nhàng.",
+   "stamp": "Văn Miếu"
+  },
+  "roleplay": {
+   "scenario_en": "In a meeting, your manager, Mr Hùng, suggests raising prices by 20%. You disagree.",
+   "scenario_vi": "Trong cuộc họp, sếp của bạn là anh Hùng đề nghị tăng giá 20%. Bạn không đồng ý.",
+   "me": "minh",
+   "turns": [
+    {
+     "npc": {
+      "speaker": "ong-hung",
+      "vi": "Anh nghĩ mình nên tăng giá thêm hai mươi phần trăm."
+     },
+     "options": [
+      {
+       "vi": "Dạ, anh nói cũng có lý, nhưng em hơi lo khách sẽ bỏ đi ạ.",
+       "en": "You have a point, but I'm a little worried customers will leave.",
+       "face": 2,
+       "why_en": "Acknowledge first, then raise the concern softly — everyone keeps face.",
+       "why_vi": "Ghi nhận trước rồi mới nêu lo ngại nhẹ nhàng — giữ thể diện cho cả hai."
+      },
+      {
+       "vi": "Ý đó sai rồi anh ạ.",
+       "en": "That idea is wrong.",
+       "face": -2,
+       "why_en": "Too blunt for a senior, especially in front of the team.",
+       "why_vi": "Quá thẳng với cấp trên, nhất là trước mặt cả nhóm."
+      },
+      {
+       "vi": "Dạ vâng ạ.",
+       "en": "Yes, of course.",
+       "face": 0,
+       "why_en": "Polite, but you hid your real concern.",
+       "why_vi": "Lễ phép nhưng bạn đã giấu mất ý kiến thật của mình."
+      }
+     ]
+    },
+    {
+     "npc": {
+      "speaker": "ong-hung",
+      "vi": {
+       "north": "Vậy em đề xuất thế nào?",
+       "central": "Rứa em đề xuất răng?",
+       "south": "Vậy em đề xuất sao?"
+      }
+     },
+     "options": [
+      {
+       "vi": "Em nghĩ mình tăng mười phần trăm trước, rồi xem phản hồi của khách ạ.",
+       "en": "Let's raise it 10% first and see how customers react.",
+       "face": 2,
+       "why_en": "A concrete, modest proposal — exactly what he asked for.",
+       "why_vi": "Đề xuất cụ thể, vừa phải — đúng điều sếp cần."
+      },
+      {
+       "vi": "Em không biết ạ.",
+       "en": "I don't know.",
+       "face": -1,
+       "why_en": "Objecting and then offering nothing looks unprepared.",
+       "why_vi": "Phản đối mà không có đề xuất thì trông như chưa chuẩn bị."
+      },
+      {
+       "vi": "Tuỳ anh thôi ạ.",
+       "en": "It's up to you.",
+       "face": 0,
+       "why_en": "Polite, but passive.",
+       "why_vi": "Lễ phép nhưng thụ động."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "idioms": {
+  "quiz": {
+   "q_en": "Why do so many Vietnamese idioms mention buffalo, cows and rice fields?",
+   "q_vi": "Vì sao nhiều thành ngữ tiếng Việt nói về trâu, bò và đồng ruộng?",
+   "options": [
+    {
+     "en": "They grew out of village farming life",
+     "vi": "Chúng ra đời từ cuộc sống làng quê làm nông"
+    },
+    {
+     "en": "They were translated from English",
+     "vi": "Chúng được dịch từ tiếng Anh"
+    },
+    {
+     "en": "A poet wrote them all last century",
+     "vi": "Do một nhà thơ viết hết vào thế kỷ trước"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "For centuries most Vietnamese lived from wet-rice farming, and the buffalo was a family's biggest asset — 'con trâu là đầu cơ nghiệp'.",
+   "explain_vi": "Hàng trăm năm, phần lớn người Việt sống bằng nghề trồng lúa nước, và con trâu là tài sản lớn nhất của một nhà — 'con trâu là đầu cơ nghiệp'."
+  },
+  "card": {
+   "emoji": "🌾",
+   "title_en": "Idioms from the rice field",
+   "title_vi": "Thành ngữ từ đồng lúa",
+   "body_en": "Vietnamese idioms are tiny stories from village life: water rising in the paddy, a cow that wandered off, a bowl of rice porridge. Dropping one into conversation at the right moment shows you understand not just the words but the way of thinking behind them.",
+   "body_vi": "Thành ngữ tiếng Việt là những câu chuyện nhỏ của làng quê: nước dâng ngoài ruộng, con bò đi lạc, bát cháo. Dùng đúng lúc một câu thành ngữ cho thấy mình hiểu không chỉ chữ mà cả cách nghĩ đằng sau.",
+   "stamp": "Mù Cang Chải"
+  },
+  "roleplay": {
+   "scenario_en": "Your friend Mai is panicking about tomorrow's exam.",
+   "scenario_vi": "Bạn của bạn là Mai đang hoảng vì mai thi.",
+   "me": "lan",
+   "turns": [
+    {
+     "npc": {
+      "speaker": "mai",
+      "vi": "Mai thi rồi mà tớ chưa học chữ nào…"
+     },
+     "options": [
+      {
+       "vi": "Đúng là nước đến chân mới nhảy! Thôi, tối nay học cùng nhau nhé.",
+       "en": "Classic last-minute jump! Come on, let's study together tonight.",
+       "face": 2,
+       "why_en": "A gentle tease with the right idiom, then real support.",
+       "why_vi": "Trêu nhẹ bằng đúng thành ngữ, rồi giúp đỡ thật lòng."
+      },
+      {
+       "vi": "Cậu đúng là ăn cháo đá bát.",
+       "en": "You're so ungrateful.",
+       "face": -2,
+       "why_en": "Wrong idiom — it accuses her of ingratitude!",
+       "why_vi": "Sai thành ngữ — câu này chê cô ấy vô ơn!"
+      },
+      {
+       "vi": "Mất bò mới lo làm chuồng.",
+       "en": "Locking the barn after the cow is gone.",
+       "face": 0,
+       "why_en": "Close, but it sounds like 'too late' — not very encouraging.",
+       "why_vi": "Gần đúng, nhưng nghe như 'đã quá muộn' — không động viên lắm."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "cadao": {
+  "quiz": {
+   "q_en": "The 6-and-8-syllable rhythm of most ca dao is called…",
+   "q_vi": "Thể thơ sáu – tám chữ của phần lớn ca dao gọi là…",
+   "options": [
+    {
+     "en": "Lục bát",
+     "vi": "Lục bát"
+    },
+    {
+     "en": "Haiku",
+     "vi": "Haiku"
+    },
+    {
+     "en": "Sonnet",
+     "vi": "Sonnet"
+    }
+   ],
+   "answer": 0,
+   "explain_en": "Lục bát alternates lines of six and eight syllables with linked rhymes. It is the rhythm of ca dao, lullabies and Nguyễn Du's Truyện Kiều.",
+   "explain_vi": "Lục bát xen kẽ câu sáu chữ và câu tám chữ, vần nối với nhau. Đó là nhịp của ca dao, lời ru và Truyện Kiều của Nguyễn Du."
+  },
+  "card": {
+   "emoji": "📜",
+   "title_en": "Ca dao — songs of the people",
+   "title_vi": "Ca dao — lời của nhân dân",
+   "body_en": "Ca dao were passed down by word of mouth for centuries, sung as lullabies (hát ru) and while working in the fields. They are still quoted in speeches, wedding toasts and on Teachers' Day (20 November) — a single line can say what a whole paragraph cannot.",
+   "body_vi": "Ca dao được truyền miệng qua nhiều thế kỷ, được hát ru con và hát khi làm đồng. Ngày nay ca dao vẫn được trích trong bài phát biểu, lời chúc đám cưới và ngày Nhà giáo Việt Nam 20/11 — một câu ca dao nói được điều cả đoạn văn khó nói hết.",
+   "stamp": "Bắc Ninh"
+  },
+  "roleplay": null
+ }
+}

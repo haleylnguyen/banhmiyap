@@ -1,0 +1,120 @@
+# Đưa Bánh Mì Yap lên mạng — hướng dẫn từng bước (miễn phí 100%)
+
+Toàn bộ dùng gói **miễn phí**, không cần thẻ ngân hàng. Mọi tài khoản bên dưới nên dùng **cùng một Gmail mới** của bạn.
+Các bước có ký hiệu 🔐 là bước bạn phải tự đăng nhập hoặc gõ mật khẩu. Claude không gõ mật khẩu thay bạn.
+
+| Dịch vụ | Dùng để làm gì | Gói miễn phí |
+|---|---|---|
+| GitHub | Lưu code, chạy tác vụ tạo giọng đọc mỗi đêm | Repo công khai: chạy tác vụ không giới hạn phút |
+| Supabase | Tài khoản người học, dữ liệu bài học, admin | 50.000 người dùng/tháng, database 500 MB, tạm dừng nếu 1 tuần không ai dùng |
+| Cloudflare (Workers) | Đưa trang web lên mạng | File tĩnh miễn phí, không giới hạn lượt truy cập |
+| Google Cloud | Nút "Tiếp tục với Google" | Miễn phí, không cần thẻ |
+| VieNeu-TTS | Giọng đọc 3 miền | Mã nguồn mở (Apache-2.0), chạy trên GitHub |
+
+> Không bật **Cloudflare R2** và không nâng cấp gói nào: R2 đòi thẻ ngân hàng. App không cần R2 vì giọng đọc nằm ngay trong repo.
+
+---
+
+## 1. GitHub — nơi chứa code 🔐
+
+1. Vào <https://github.com/signup>, tạo tài khoản bằng Gmail mới.
+2. Bấm **New repository**:
+   - Tên: `banhmiyap`
+   - Chọn **Public**: tác vụ tạo giọng đọc chạy miễn phí không giới hạn. Code không chứa bí mật nào.
+   - Bấm **Create repository**.
+3. Bấm **uploading an existing file**, kéo **toàn bộ nội dung** thư mục `BanhMiYap` vào **trừ** thư mục `github-workflow`, rồi bấm **Commit changes**.
+4. Tạo file chạy giọng đọc: trong repo bấm **Add file → Create new file**, gõ tên `.github/workflows/voices.yml`, mở file `github-workflow/voices.yml` trên máy bằng Notepad, copy toàn bộ dán vào, rồi bấm **Commit changes**. (Máy tính không cho Claude ghi thẳng vào thư mục `.github`, nên file nằm tạm ở `github-workflow`.)
+   Claude có thể làm bước này giúp bạn trong trình duyệt sau khi bạn đã đăng nhập.
+
+## 2. Supabase — tài khoản và dữ liệu 🔐
+
+1. Vào <https://supabase.com/dashboard>. Đăng nhập **bằng GitHub** (tài khoản vừa tạo) hoặc bằng Gmail mới.
+2. **New project**:
+   - Tên: `banhmiyap`
+   - Đặt mật khẩu database thật mạnh, lưu vào trình quản lý mật khẩu.
+   - Region: **Southeast Asia (Singapore)**
+   - Gói: **Free**
+3. Mở **SQL Editor**:
+   - Dán toàn bộ nội dung `supabase/migrations/001_schema.sql` rồi bấm **Run**.
+   - Sau đó làm tương tự với `supabase/migrations/002_seed.sql` (15 bài học, bài kiểm tra đầu vào, nhân vật, huy hiệu, nội dung About me).
+   - Cuối cùng chạy `supabase/migrations/003_mailbox.sql` (hộp thư góp ý).
+4. **Authentication → Sign In / Providers**:
+   - **Email**: bật. **Tắt "Confirm email"**. Gói miễn phí không gửi email được cho người lạ, nên người học đăng ký xong là vào học luôn.
+   - **Google**: bật ở bước 3 bên dưới.
+5. **Authentication → URL Configuration**:
+   - **Site URL** = địa chỉ web ở bước 4 (ví dụ `https://banhmiyap.ten-ban.workers.dev`).
+   - **Redirect URLs** thêm đúng địa chỉ đó, có dấu `/` ở cuối.
+6. **Project Settings → API Keys**, chép 2 thứ:
+   - **Project URL**
+   - **Publishable key** (khoá công khai, được phép để trong web)
+   - Khoá **Secret key** để riêng cho bước 5. **Không bao giờ** dán khoá này vào web hay gửi qua chat.
+
+## 3. Nút "Tiếp tục với Google" (miễn phí) 🔐
+
+1. Vào <https://console.cloud.google.com> bằng Gmail mới. Tạo project `banhmiyap`. Không cần thêm thẻ.
+2. **APIs & Services → OAuth consent screen**:
+   - Chọn **External**.
+   - Tên app: `Bánh Mì Yap`. Điền email hỗ trợ.
+   - Phạm vi chỉ cần email và hồ sơ (mặc định).
+   - Bấm **Publish app** để ai cũng đăng nhập được. Với các quyền cơ bản này, Google không cần xét duyệt.
+3. **Credentials → Create credentials → OAuth client ID**:
+   - Loại: **Web application**
+   - **Authorized redirect URIs**: `https://<mã-project>.supabase.co/auth/v1/callback` (lấy đúng địa chỉ hiện trong Supabase → Providers → Google).
+4. Chép **Client ID** và **Client secret** vào Supabase → **Authentication → Providers → Google**, bật lên và lưu.
+
+## 4. Cloudflare — đưa web lên mạng 🔐
+
+1. Sửa file `public/config.js` trong repo GitHub (bấm biểu tượng bút chì):
+   - `supabaseUrl`: Project URL
+   - `supabaseKey`: Publishable key
+   - `repoUrl`: `https://github.com/<tên-bạn>/banhmiyap`
+
+   Bấm **Commit**.
+2. Vào <https://dash.cloudflare.com/sign-up>, tạo tài khoản bằng Gmail mới. Chọn gói **Free**.
+3. **Workers & Pages → Create → Import a repository**:
+   - Kết nối GitHub, chọn repo `banhmiyap`.
+   - **Build command**: để trống
+   - **Deploy command**: `npx wrangler deploy`
+   - Bấm **Deploy**.
+4. Vài phút sau web chạy ở `https://banhmiyap.<tên-tài-khoản>.workers.dev`. Quay lại Supabase bước 2.5 để điền đúng địa chỉ này.
+
+Từ giờ, mỗi lần repo có thay đổi (kể cả giọng đọc mới), Cloudflare tự đưa bản mới lên.
+
+## 5. Giọng đọc VieNeu-TTS (3 miền)
+
+1. Trên GitHub: **Settings → Secrets and variables → Actions → New repository secret**, thêm:
+   - `SUPABASE_URL`: Project URL
+   - `SUPABASE_SECRET_KEY`: Secret key của Supabase
+2. **Actions → Generate voices → Run workflow**. Lần đầu mất khoảng 1–2 giờ (khoảng 880 câu × 3 miền, có câu dùng chung). Xong là bài học có giọng.
+3. Tác vụ tự chạy **mỗi đêm lúc 2 giờ sáng**:
+   - Admin thêm hay sửa câu nào thì sáng hôm sau câu đó có giọng.
+   - Tác vụ này cũng giữ cho Supabase luôn có hoạt động, nên project không bị tạm dừng.
+
+## 6. Biến tài khoản của bạn thành admin
+
+1. Vào web, đăng ký bằng Gmail mới (hoặc Google).
+2. Trong Supabase → **SQL Editor**, chạy câu sau (thay email của bạn):
+
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'email-cua-ban@gmail.com');
+   ```
+
+3. Tải lại web: menu **Admin / Quản trị** xuất hiện. Từ đó bạn cấp quyền admin cho người khác ở mục **Người dùng**.
+
+## 7. Việc cần làm trong Admin
+
+- **Cài đặt**:
+  - Dán link **PayPal.me**.
+  - Viết trang **About me** (song ngữ).
+  - Chọn 2 bài học thử.
+- **Người dùng**: khi có người tặng bánh mì qua PayPal, tìm email họ ghi trong lời nhắn rồi bấm **+1**. Huy hiệu, nhân bánh hiếm và tên trên tường cảm ơn tự cập nhật.
+- **Tình trạng giọng**: xem câu nào còn chờ giọng đọc.
+
+## Những giới hạn cần biết (vì miễn phí)
+
+- **Mật khẩu:** không có email đặt lại mật khẩu (cần máy chủ gửi mail và tên miền riêng). Người học nên dùng nút Google.
+- **Supabase tạm dừng** project sau 1 tuần không có hoạt động. Tác vụ giọng đọc chạy hằng đêm đã giữ cho project hoạt động.
+- **Giọng câu mới không có ngay:** câu mới có giọng sau lượt tạo giọng tiếp theo (mỗi đêm, hoặc bấm chạy tay).
+- **Miền Trung** chỉ có 1 giọng nữ và 1 giọng nam trong VieNeu-TTS.
+- **Địa chỉ web** dạng `*.workers.dev` là miễn phí. Tên miền riêng thì phải mua.
