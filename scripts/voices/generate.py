@@ -86,6 +86,11 @@ def fetch(url, key, path):
 
 def load_source():
     url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    url, key = (url or "").strip(), (key or "").strip()
+    if key and not key.isascii():
+        sys.exit("SUPABASE_SECRET_KEY looks wrong: it contains dots or other special characters, so it is probably the hidden "
+                 "(masked) copy. In Supabase -> Project Settings -> API Keys, press the copy button next to the secret key "
+                 "and paste that into the GitHub secret again.")
     if url and key:
         chars = fetch(url, key, "characters?select=key,voices,position&order=position")
         rows = fetch(url, key, "exercises?select=kind,data") + fetch(url, key, "placement_questions?select=kind,data")
