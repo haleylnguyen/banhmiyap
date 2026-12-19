@@ -9,7 +9,7 @@ export const FILLINGS = [
   { key: 'dochua', en: 'Pickled carrot & daikon', vi: 'Đồ chua', color: '#f39c3d' },
   { key: 'dualeo', en: 'Cucumber', vi: 'Dưa leo', color: '#7fb069' },
   { key: 'ngo', en: 'Cilantro', vi: 'Ngò', color: '#2f8f5b' },
-  { key: 'ot', en: 'Chilli', vi: 'Ớt', color: '#e0301e' },
+  { key: 'ot', en: 'Chili', vi: 'Ớt', color: '#e0301e' },
   { key: 'hanhphi', en: 'Fried shallots', vi: 'Hành phi', color: '#b5762e' },
   { key: 'trung', en: 'Fried egg', vi: 'Trứng ốp la', color: '#f7c948' },
   { key: 'thitnuong', en: 'Grilled pork', vi: 'Thịt nướng', color: '#6b3a1f' },
