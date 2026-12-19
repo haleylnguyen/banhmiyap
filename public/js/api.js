@@ -46,6 +46,20 @@ const real = {
     return unwrap(await sb.auth.signUp({ email, password, options: { data: meta, emailRedirectTo: location.origin + '/' } }));
   },
   async signOut() { await sb.auth.signOut(); },
+  /** True when the account has an email/username password (Google-only accounts don't). */
+  async hasPassword() {
+    const s = await real.session();
+    const providers = (s && s.user && s.user.app_metadata && s.user.app_metadata.providers) || [];
+    return providers.includes('email');
+  },
+  /** Change your own password. `current` is checked first (skipped right after an admin reset, when you just signed in with it). */
+  async changePassword(current, next) {
+    const s = await real.session();
+    if (!s) throw new Error('not signed in');
+    if (current != null) unwrap(await sb.auth.signInWithPassword({ email: s.user.email, password: current }));
+    unwrap(await sb.auth.updateUser({ password: next }));
+    unwrap(await sb.rpc('password_changed'));
+  },
 
   // ---- content
   async settings() { return unwrap(await sb.from('settings').select('data').eq('id', 1).single()).data; },
@@ -102,7 +116,22 @@ const real = {
   async adminCreateUser(login, password, name, role) { return unwrap(await sb.rpc('admin_create_user', { p_login: login, p_password: password, p_name: name, p_role: role })); },
   async adminAddSupport(id, delta) { return unwrap(await sb.rpc('admin_add_support', { p_user: id, p_delta: delta })); },
   async adminSetUser(id, role, banned) { unwrap(await sb.rpc('admin_set_user', { p_user: id, p_role: role, p_banned: banned })); },
-  async allExercises() { return unwrap(await sb.from('exercises').select('id, lesson_id, kind, data')); },
+  async adminEditLearner(id, c) {
+    unwrap(await sb.rpc('admin_edit_learner', {
+      p_user: id, p_xp_delta: c.xp_delta || 0, p_streak: c.streak ?? null, p_best_streak: c.best_streak ?? null, p_freezes: c.freezes ?? null,
+      p_level: c.level || null, p_region: c.region || null, p_supporter_count: c.supporter_count ?? null, p_display_name: c.display_name || null,
+    }));
+  },
+  async adminResetPassword(id, password) { unwrap(await sb.rpc('admin_reset_password', { p_user: id, p_password: password })); },
+  async allExercises() {
+    // Supabase returns at most 1,000 rows per request, so read page by page.
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const page = unwrap(await sb.from('exercises').select('id, lesson_id, kind, data').order('id').range(from, from + 999));
+      rows.push(...page);
+      if (page.length < 1000) return rows;
+    }
+  },
   async save(table, row, key = 'id') {
     if (row[key]) {
       const { [key]: id, ...rest } = row;

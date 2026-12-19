@@ -27,12 +27,13 @@ select pg_temp.ok((select region = 'north' and level = 'B2' from public.profiles
 -- Visitors (not signed in)
 begin;
 select pg_temp.as_user(null);
-select pg_temp.ok((select count(*) from public.units) = 36, 'visitor reads published units');
-select pg_temp.ok((select count(*) from public.exercises) = 2448, 'visitor reads exercises of published lessons (demo works)');
+select pg_temp.ok((select count(*) from public.units) = 38, 'visitor reads published units');
+select pg_temp.ok((select count(*) from public.exercises) = 2578, 'visitor reads exercises of published lessons (demo works)');
 select pg_temp.ok((select count(*) from public.characters) = 6, 'visitor reads characters and voices');
 select pg_temp.ok((select count(*) from public.supporters_wall()) = 0, 'visitor reads the (empty) thank-you wall');
 select pg_temp.ok((select count(*) from public.placement_questions) = 24, 'visitor reads the placement test');
 select pg_temp.ok((select data ? 'demo_beginner_lesson_id' from public.settings), 'visitor reads settings');
+select pg_temp.ok((select count(*) from public.units where level = 'A0') = 2, 'the Starter level (A0) has its two topics');
 do $$ begin
   begin perform 1 from public.profiles; raise exception 'FAILED: visitor read profiles';
   exception when insufficient_privilege then raise notice 'ok - visitor cannot read profiles'; end;
@@ -263,6 +264,103 @@ select pg_temp.as_user(null);
 do $$ begin
   begin perform public.admin_create_user('newbie', 'banhmi123', 'Newbie'); raise exception 'FAILED: visitor added a user';
   exception when insufficient_privilege then raise notice 'ok - visitors cannot add users'; end;
+end $$;
+rollback;
+
+-- Admins can set a temporary password (never read one); the person must pick a new password at next sign-in
+begin;
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+select public.admin_create_user('mai.le', 'first-pass-1', 'Mai Lê') is not null;
+reset role;
+insert into auth.identities (provider_id, user_id, identity_data, provider)
+  values ('g-lan', '11111111-1111-1111-1111-111111111111', '{}', 'google');
+insert into auth.sessions (user_id) select id from auth.users where email = 'mai.le@banhmiyap.pages.dev';
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+select pg_temp.ok((select password_login and not must_change_password from public.admin_list_users('mai.le')), 'user list shows a password account');
+select pg_temp.ok((select not password_login from public.admin_list_users('lan@')), 'user list shows a Google-only account');
+select public.admin_reset_password((select id from public.admin_list_users('mai.le')), 'temp-pass-2');
+reset role;
+select pg_temp.ok((select u.encrypted_password = extensions.crypt('temp-pass-2', u.encrypted_password) and p.must_change_password
+                   from auth.users u join public.profiles p on p.id = u.id where u.email = 'mai.le@banhmiyap.pages.dev'), 'temporary password set and a change is required');
+select pg_temp.ok((select count(*) from auth.sessions s join auth.users u on u.id = s.user_id where u.email = 'mai.le@banhmiyap.pages.dev') = 0, 'they are signed out everywhere');
+select pg_temp.ok((select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name ilike '%password%' and column_name <> 'must_change_password') = 0, 'no password is ever stored in profiles');
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+do $$ begin
+  begin perform public.admin_reset_password('11111111-1111-1111-1111-111111111111', 'temp-pass-3'); raise exception 'FAILED: reset a Google-only account';
+  exception when invalid_parameter_value then raise notice 'ok - Google-only accounts have no password to reset'; end;
+  begin perform public.admin_reset_password((select id from public.admin_list_users('mai.le')), 'short'); raise exception 'FAILED: short temp password accepted';
+  exception when invalid_parameter_value then raise notice 'ok - short temporary password refused'; end;
+end $$;
+reset role;
+select pg_temp.as_user((select u.id from auth.users u where u.email = 'mai.le@banhmiyap.pages.dev'));
+do $$ begin
+  begin perform public.admin_reset_password('22222222-2222-2222-2222-222222222222', 'temp-pass-4'); raise exception 'FAILED: learner reset a password';
+  exception when insufficient_privilege then raise notice 'ok - learners cannot reset passwords'; end;
+  begin update public.profiles set must_change_password = false where id = auth.uid(); raise exception 'FAILED: learner cleared the flag directly';
+  exception when insufficient_privilege then raise notice 'ok - the flag cannot be edited directly'; end;
+end $$;
+select public.password_changed();
+reset role;
+select pg_temp.ok((select not p.must_change_password from public.profiles p join auth.users u on u.id = p.id where u.email = 'mai.le@banhmiyap.pages.dev'), 'changing the password clears the flag');
+select pg_temp.as_user(null);
+do $$ begin
+  begin perform public.admin_reset_password('22222222-2222-2222-2222-222222222222', 'temp-pass-5'); raise exception 'FAILED: visitor reset a password';
+  exception when insufficient_privilege then raise notice 'ok - visitors cannot reset passwords'; end;
+end $$;
+rollback;
+
+-- ---------------------------------------------------------------- admins edit learners (008)
+begin;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+do $$ begin
+  begin perform public.admin_edit_learner('11111111-1111-1111-1111-111111111111', 500); raise exception 'FAILED: learner gave themself XP';
+  exception when insufficient_privilege then raise notice 'ok - learners cannot edit learners'; end;
+end $$;
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+do $$
+declare v public.profiles; v_before int; v_week int;
+begin
+  select * into v from public.profiles where id = '11111111-1111-1111-1111-111111111111';
+  v_before := v.xp;
+  perform public.admin_edit_learner('11111111-1111-1111-1111-111111111111', 150, 12, null, 2, 'B1', 'central', 4, 'Renamed');
+  select * into v from public.profiles where id = '11111111-1111-1111-1111-111111111111';
+  if v.xp <> v_before + 150 then raise exception 'FAILED: xp not added (% → %)', v_before, v.xp; end if;
+  if v.streak <> 12 or v.best_streak < 12 or v.streak_freezes <> 2 or v.level <> 'B1' or v.region <> 'central'
+     or v.supporter_count <> 4 or v.display_name <> 'Renamed' then raise exception 'FAILED: fields not set'; end if;
+  if v.last_active_date < (now() at time zone 'Asia/Ho_Chi_Minh')::date - 1 then raise exception 'FAILED: streak would break tomorrow'; end if;
+  raise notice 'ok - admin adds XP and sets streak, freezes, level, accent, gifts and name';
+  perform public.admin_edit_learner('11111111-1111-1111-1111-111111111111', -100000);
+  select * into v from public.profiles where id = '11111111-1111-1111-1111-111111111111';
+  if v.xp <> 0 then raise exception 'FAILED: XP went below zero (%)', v.xp; end if;
+  raise notice 'ok - taking away XP stops at zero';
+  begin perform public.admin_edit_learner('11111111-1111-1111-1111-111111111111', 0, null, null, 3); raise exception 'FAILED: 3 freezes accepted';
+  exception when invalid_parameter_value then raise notice 'ok - freezes stay between 0 and 2'; end;
+  begin perform public.admin_edit_learner('11111111-1111-1111-1111-111111111111', 0, -1); raise exception 'FAILED: negative streak accepted';
+  exception when invalid_parameter_value then raise notice 'ok - no negative streak'; end;
+  if not exists (select 1 from public.admin_list_users('') u where u.id = v.id and u.best_streak >= 12 and u.region = 'central') then
+    raise exception 'FAILED: user list misses the new columns'; end if;
+  raise notice 'ok - the user list shows best streak, freezes, level and accent';
+end $$;
+reset role;
+do $$ begin
+  if (select coalesce(sum(amount), 0) from public.xp_events where user_id = '11111111-1111-1111-1111-111111111111' and lesson_id is null and amount = 150) <> 150 then
+    raise exception 'FAILED: XP change not in the weekly log'; end if;
+  raise notice 'ok - XP changes by an admin count in the weekly leaderboard';
+  if not exists (select 1 from public.user_badges ub join public.badges b on b.id = ub.badge_id
+                  where ub.user_id = '11111111-1111-1111-1111-111111111111' and b.code = 'xp-100') then raise exception 'FAILED: XP badge not given'; end if;
+  if not exists (select 1 from public.user_badges ub join public.badges b on b.id = ub.badge_id
+                  where ub.user_id = '11111111-1111-1111-1111-111111111111' and b.code = 'supporter-3') then raise exception 'FAILED: gift badge not given'; end if;
+  raise notice 'ok - badges the new numbers reach are given';
+end $$;
+-- admins never appear in public lists
+update public.profiles set role = 'admin', supporter_count = 5, show_on_wall = true, show_on_leaderboard = true where id = '22222222-2222-2222-2222-222222222222';
+insert into public.xp_events (user_id, amount, local_date) values ('22222222-2222-2222-2222-222222222222', 9999, current_date);
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+do $$ begin
+  if exists (select 1 from public.leaderboard() where week_xp = 9999) then raise exception 'FAILED: admin on the leaderboard'; end if;
+  if exists (select 1 from public.supporters_wall() w join public.profiles p on p.display_name = w.display_name where p.id = '22222222-2222-2222-2222-222222222222') then
+    raise exception 'FAILED: admin on the thank-you wall'; end if;
+  raise notice 'ok - admins stay off the leaderboard and the thank-you wall';
 end $$;
 rollback;
 

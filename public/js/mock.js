@@ -35,7 +35,7 @@ export async function createMock() {
   const ensureProfile = (email, meta = {}) => {
     let p = db.profiles.find((x) => x.email === email);
     if (!p) {
-      p = { id: uid(), email, display_name: meta.display_name || email.split('@')[0], avatar: '🥖', daily_goal: 30, streak_freezes: 0, role: email.startsWith('admin') ? 'admin' : 'learner', supporter_count: email.startsWith('admin') ? 3 : 0, show_on_wall: true, region: meta.region || 'north', level: 'A1', ui_lang: meta.ui_lang || 'en', show_on_leaderboard: true, xp: 0, streak: 0, best_streak: 0, last_active_date: null, banned: false, created_at: new Date().toISOString() };
+      p = { id: uid(), email, display_name: meta.display_name || email.split('@')[0], avatar: '🥖', daily_goal: 30, streak_freezes: 0, role: email.startsWith('admin') ? 'admin' : 'learner', supporter_count: email.startsWith('admin') ? 3 : 0, show_on_wall: true, region: meta.region || (email.startsWith('central') ? 'central' : email.startsWith('south') ? 'south' : 'north'), level: 'A1', ui_lang: meta.ui_lang || 'en', show_on_leaderboard: true, xp: 0, streak: 0, best_streak: 0, last_active_date: null, banned: false, created_at: new Date().toISOString() };
       db.profiles.push(p);
       // a few classmates for the leaderboard
       if (db.profiles.length === 1) {
@@ -62,6 +62,14 @@ export async function createMock() {
       const p = ensureProfile(email, meta); setSession({ user: { id: p.id, email } }); return { session };
     },
     async signOut() { setSession(null); },
+    async hasPassword() { return !!session && session.user.email !== 'google.user@example.com'; },
+    async changePassword(current, next) {
+      if (!me()) throw new Error('not signed in');
+      if (current != null && current === 'wrong-password') throw Object.assign(new Error('Invalid login credentials'), { code: 'invalid_credentials' });
+      if (String(next || '').length < 8) throw Object.assign(new Error('Password should be at least 8 characters.'), { code: 'weak_password' });
+      me().must_change_password = false;
+      return delay(null);
+    },
 
     async settings() { return delay(settings); },
     async characters() { return delay(db.characters); },
@@ -74,7 +82,7 @@ export async function createMock() {
     async cultureCards() { return delay(db.cards); },
     async badges() { return delay(db.badges); },
     async placement() { return delay(db.placement); },
-    async supportersWall() { return delay(db.profiles.filter((p) => p.supporter_count > 0 && p.show_on_wall).sort((a, b) => b.supporter_count - a.supporter_count).map((p) => ({ display_name: p.display_name, avatar: p.avatar, supporter_count: p.supporter_count }))); },
+    async supportersWall() { return delay(db.profiles.filter((p) => p.supporter_count > 0 && p.show_on_wall && p.role !== 'admin').sort((a, b) => b.supporter_count - a.supporter_count).map((p) => ({ display_name: p.display_name, avatar: p.avatar, supporter_count: p.supporter_count }))); },
 
     async profile() { return delay(me() || null); },
     async updateProfile(patch) { Object.assign(me(), patch); return delay(me()); },
@@ -93,7 +101,7 @@ export async function createMock() {
       const tot = {};
       db.xp.forEach((x) => { tot[x.user_id] = (tot[x.user_id] || 0) + x.amount; });
       const rows = Object.entries(tot).map(([id, week_xp]) => ({ p: db.profiles.find((p) => p.id === id), week_xp }))
-        .filter((r) => r.p && (r.p.show_on_leaderboard || r.p.id === me()?.id)).sort((a, b) => b.week_xp - a.week_xp);
+        .filter((r) => r.p && r.p.role !== 'admin' && (r.p.show_on_leaderboard || r.p.id === me()?.id)).sort((a, b) => b.week_xp - a.week_xp);
       return delay(rows.map((r, i) => ({ rank: i + 1, display_name: r.p.display_name, avatar: r.p.avatar, week_xp: r.week_xp, is_me: r.p.id === me()?.id, supporter: (r.p.supporter_count || 0) > 0 })));
     },
     async completeLesson(id, correct, total, day) {
@@ -142,7 +150,7 @@ export async function createMock() {
     async adminUsers(q) {
       needAdmin();
       return delay(db.profiles.filter((p) => !q || p.email.includes(q) || p.display_name.includes(q))
-        .map((p) => ({ id: p.id, email: p.email, display_name: p.display_name, role: p.role, xp: p.xp, streak: p.streak || 0, lessons: db.progress.filter((x) => x.user_id === p.id).length, supporter_count: p.supporter_count || 0, banned: p.banned, created_at: p.created_at, last_active_date: p.last_active_date })));
+        .map((p) => ({ id: p.id, email: p.email, display_name: p.display_name, role: p.role, xp: p.xp, streak: p.streak || 0, best_streak: p.best_streak || 0, streak_freezes: p.streak_freezes || 0, level: p.level, region: p.region, lessons: db.progress.filter((x) => x.user_id === p.id).length, supporter_count: p.supporter_count || 0, banned: p.banned, created_at: p.created_at, last_active_date: p.last_active_date, password_login: p.email !== 'google.user@example.com', must_change_password: !!p.must_change_password })));
     },
     async adminCreateUser(login, password, name, role) {
       needAdmin();
@@ -152,6 +160,33 @@ export async function createMock() {
       if (String(password || '').length < 8) throw new Error('Password should be at least 8 characters.');
       if (db.profiles.some((x) => x.email === email)) throw Object.assign(new Error('User already registered'), { code: '23505' });
       const p = ensureProfile(email, { display_name: name }); p.role = role === 'admin' ? 'admin' : 'learner'; return p.id;
+    },
+    async adminEditLearner(id, c) {
+      needAdmin();
+      const p = db.profiles.find((x) => x.id === id);
+      if (!p) throw new Error('User not found.');
+      if ((c.streak ?? 0) < 0 || (c.best_streak ?? 0) < 0) throw new Error('The streak cannot be negative.');
+      if (c.freezes != null && (c.freezes < 0 || c.freezes > 2)) throw new Error('Streak freezes go from 0 to 2.');
+      const xp = Math.max(0, (p.xp || 0) + (c.xp_delta || 0));
+      if (xp !== p.xp) db.xp.push({ user_id: id, amount: xp - (p.xp || 0), local_date: todayLocal(), created_at: new Date().toISOString() });
+      p.xp = xp;
+      if (c.streak != null) p.streak = c.streak;
+      p.best_streak = Math.max(c.best_streak ?? p.best_streak ?? 0, p.streak || 0);
+      if (c.freezes != null) p.streak_freezes = c.freezes;
+      if (c.level) p.level = c.level;
+      if (c.region) p.region = c.region;
+      if (c.supporter_count != null) p.supporter_count = c.supporter_count;
+      if (c.display_name) p.display_name = c.display_name;
+      return delay(null);
+    },
+    async adminResetPassword(id, password) {
+      needAdmin();
+      const p = db.profiles.find((x) => x.id === id);
+      if (!p) throw new Error('No such user.');
+      if (p.email === 'google.user@example.com') throw new Error('This person signs in with Google, so there is no password to reset.');
+      if (String(password || '').length < 8) throw new Error('Password should be at least 8 characters.');
+      p.must_change_password = true;
+      return delay(null);
     },
     async adminAddSupport(id, delta) {
       needAdmin();

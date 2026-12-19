@@ -24,7 +24,7 @@ create table public.profiles (
   role                text not null default 'learner' check (role in ('learner', 'admin')),
   region              text not null default 'north' check (region in ('north', 'central', 'south')),
   ui_lang             text not null default 'en' check (ui_lang in ('en', 'vi')),
-  level               text not null default 'A1' check (level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+  level               text not null default 'A0' check (level in ('A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
   daily_goal          int  not null default 30 check (daily_goal in (30, 60, 90)),
   show_on_leaderboard boolean not null default true,
   show_on_wall        boolean not null default true,
@@ -81,7 +81,7 @@ begin
     left(v_name, 40),
     case when v_region in ('north', 'central', 'south') then v_region else 'north' end,
     case when v_lang in ('en', 'vi') then v_lang else 'en' end,
-    case when v_level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2') then v_level else 'A1' end)
+    case when v_level in ('A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2') then v_level else 'A0' end)
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -136,7 +136,7 @@ create trigger characters_touch before update on public.characters
 -- ---------------------------------------------------------------------------
 create table public.units (
   id             uuid primary key default gen_random_uuid(),
-  level          text not null default 'A1' check (level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+  level          text not null default 'A1' check (level in ('A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
   code           text not null default '',
   position       int  not null default 0,
   emoji          text not null default '🥖',

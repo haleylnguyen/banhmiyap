@@ -175,8 +175,8 @@
    "emoji": "🥖",
    "name_en": "Bánh Mì Lover",
    "name_vi": "Fan Bánh Mì",
-   "description_en": "Bought the team a bánh mì. Thank you!",
-   "description_vi": "Đã mời team một ổ bánh mì. Cảm ơn bạn!",
+   "description_en": "Gifted Haley a bánh mì. Thank you! 💛",
+   "description_vi": "Đã tặng Haley một ổ bánh mì. Cảm ơn bạn! 💛",
    "rule": "supporter",
    "threshold": 1
   },
@@ -185,8 +185,8 @@
    "emoji": "👩‍🍳",
    "name_en": "Bánh Mì Expert",
    "name_vi": "Chuyên gia Bánh Mì",
-   "description_en": "Supported Bánh Mì Yap 3 times.",
-   "description_vi": "Ủng hộ Bánh Mì Yap 3 lần.",
+   "description_en": "Gifted Haley 3 bánh mì. Thank you!",
+   "description_vi": "Đã tặng Haley 3 ổ bánh mì. Cảm ơn bạn!",
    "rule": "supporter",
    "threshold": 3
   },
@@ -195,8 +195,8 @@
    "emoji": "👑",
    "name_en": "Bánh Mì Legend",
    "name_vi": "Huyền thoại Bánh Mì",
-   "description_en": "Supported Bánh Mì Yap 5 times.",
-   "description_vi": "Ủng hộ Bánh Mì Yap 5 lần.",
+   "description_en": "Gifted Haley 5 bánh mì. You're amazing!",
+   "description_vi": "Đã tặng Haley 5 ổ bánh mì. Bạn tuyệt quá!",
    "rule": "supporter",
    "threshold": 5
   },
@@ -205,14 +205,14 @@
    "emoji": "🏆",
    "name_en": "Golden Bánh Mì Shop",
    "name_vi": "Tiệm Bánh Mì Vàng",
-   "description_en": "Supported Bánh Mì Yap 10 times. You keep the oven warm!",
-   "description_vi": "Ủng hộ Bánh Mì Yap 10 lần. Bạn giữ cho lò bánh luôn nóng!",
+   "description_en": "Gifted Haley 10 bánh mì. The oven stays warm thanks to you!",
+   "description_vi": "Đã tặng Haley 10 ổ bánh mì. Lò bánh ấm áp là nhờ bạn đó!",
    "rule": "supporter",
    "threshold": 10
   }
  ],
  "demo_lessons": {
-  "beginner": "greetings",
+  "beginner": "starter_tones",
   "advanced": "idioms"
  },
  "units": [

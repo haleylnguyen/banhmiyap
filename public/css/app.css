@@ -729,3 +729,113 @@ details summary { cursor: pointer; font-weight: 700; }
 .bm-stage-ic { font-size: 1.3rem; line-height: 1.2; }
 .bm-stage .muted { margin-top: 4px; font-size: .92rem; }
 .bm-rare-link { margin: 10px 0 4px; }
+
+/* passwords */
+.password-card { max-width: 520px; margin: 0 auto; }
+.password-card .auth-form { margin-top: 12px; }
+.auth-card .forgot { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 12px 14px; font-size: .92rem; background: var(--peach, #FFF0E7); border-radius: 14px; }
+.auth-card .forgot .forgot-icon { font-size: 1.2rem; line-height: 1.4; }
+.auth-card .forgot a { font-weight: 700; }
+.auth-card .forgot .muted { display: block; margin-top: 4px; }
+.reset-box:empty { display: none; }
+.reset-box { margin: 12px 0; }
+.reset-form .row, .reset-done .row { gap: 8px; }
+.reset-done code, .reset-form h3 code { background: var(--peach); border-radius: 6px; padding: 2px 6px; }
+td.pw { white-space: nowrap; }
+td.pw .tag { display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: 999px; background: var(--butter); color: #593b2b; font-size: .78rem; font-weight: 600; }
+
+/* "?" help on every exercise */
+.ex-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; }
+.ex-head .kicker { margin: 0; flex: 1 1 auto; }
+.help-btn { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--teal); background: var(--white); color: var(--teal-deep); font-weight: 800; font-size: .9rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; transition: background 160ms, color 160ms; }
+.help-btn:hover, .help-btn.on { background: var(--teal); color: var(--teal-ink); }
+.help-btn:focus-visible { outline: 3px solid var(--butter); outline-offset: 2px; }
+.help-box { flex: 1 0 100%; background: var(--teal-soft); border: 1px solid var(--teal); border-radius: 12px; padding: 10px 12px; font-size: .92rem; line-height: 1.45; color: var(--ink); }
+.help-box[hidden] { display: none; }
+
+/* Word order: the sentence's ending mark sits after the tiles */
+.tiles.answer[data-end]::after { content: attr(data-end); align-self: center; font-size: 1.6rem; font-weight: 800; color: var(--ink); padding: 0 4px; }
+
+/* Idioms: word-for-word vs real meaning */
+dl.idiom { margin: 12px 0 8px; display: grid; gap: 4px 0; }
+dl.idiom dt { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+dl.idiom dd { margin: 0 0 10px; font-size: 1.05rem; }
+dl.idiom dd.real { font-size: 1.15rem; font-weight: 700; color: var(--teal-deep); background: var(--mint-soft); border-radius: 10px; padding: 8px 12px; }
+dl.idiom.compact { margin: 4px 0 14px; }
+dl.idiom.compact dd { margin-bottom: 6px; font-size: 1rem; }
+dl.idiom.compact dd.real { font-size: 1.1rem; }
+
+/* Culture: mystery cards and level hints */
+.culture-guide { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin: 0 0 18px; box-shadow: var(--shadow-sm); }
+.culture-guide p { margin: 6px 0; }
+.culture-card.mystery .fit-tag { display: inline-block; margin: 2px 0 6px; padding: 4px 10px; border-radius: 999px; font-size: .86rem; font-weight: 700; }
+.culture-card.mystery.fit .fit-tag { background: var(--mint-soft); color: var(--teal-deep); }
+.culture-card.mystery.stretch .fit-tag { background: var(--peach); color: var(--apricot-ink); }
+.culture-card.mystery.later .fit-tag { background: var(--vanilla); color: var(--muted); border: 1px solid var(--line); }
+.stamp:not(.got) .stamp-emoji { font-size: 1.6rem; font-weight: 800; color: var(--line-strong); }
+.stamps-left { margin: 10px 0 0; font-weight: 600; color: var(--apricot-ink); }
+
+/* Accent pop-up, accent line, trial-lesson menu */
+.accent-modal { max-width: 520px; }
+.accent-modal h2 { margin: 0 0 8px; }
+.accent-modal .accent-picker { margin: 14px 0 10px; }
+.accent-line { margin: 12px auto 0; max-width: 460px; text-align: center; }
+.accent-line p { margin: 4px 0; }
+.accent-choice { font-size: .92rem; margin: 6px 0 10px; }
+.hero-ticket .menu-item { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 600; padding: 4px 0; }
+.hero-ticket .menu-item small { color: var(--muted); font-weight: 700; }
+.hero-ticket .menu-item:hover { color: var(--teal-deep); }
+.hero-ticket .menu-pick { display: block; margin-top: 4px; color: var(--apricot-ink); font-weight: 600; }
+a.feature { display: block; text-decoration: none; color: var(--ink); cursor: pointer; }
+a.feature:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
+
+/* Culture stamps with a real photo of the place */
+.stamp.photo { position: relative; overflow: hidden; padding: 0; border-style: solid; border-color: var(--apricot); }
+.stamp.photo .stamp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stamp.photo .stamp-place { position: absolute; left: 0; right: 0; bottom: 10%; padding: 2px 6px; background: rgba(255, 250, 241, .88); color: var(--ink); font-size: .68rem; font-weight: 700; }
+.culture-card .card-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; margin-bottom: 10px; }
+
+/* Landing: a welcome in each region's own words */
+.welcome { margin: 8px 0 16px; }
+.welcome-cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.welcome-card { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 14px; border: 1.5px solid var(--line-strong); border-radius: 16px; background: var(--white); color: var(--ink); cursor: pointer; font: inherit; transition: transform 200ms var(--ease), border-color 200ms; }
+.welcome-card:hover { transform: translateY(-2px); border-color: var(--teal); }
+.welcome-card.playing { outline: 3px solid var(--apricot); }
+.welcome-region { font-weight: 800; color: var(--teal-deep); }
+.welcome-region small { font-weight: 600; color: var(--muted); }
+.welcome-text { font-size: .95rem; line-height: 1.45; }
+.welcome-en { margin: 8px 0 0; font-size: .9rem; }
+.web-note { margin: 10px 0 0; font-size: .92rem; color: var(--muted); }
+.welcome-cards { margin: 8px 0 16px; }
+.welcome-hint { font-size: .88rem; color: var(--muted); }
+.welcome-said { margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--line-strong); }
+.welcome-said[hidden] { display: none; }
+.welcome-said p { margin: 0 0 4px; }
+.welcome-said .welcome-en { font-size: .9rem; color: var(--muted); font-style: italic; }
+.resume-note { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--butter-soft); text-align: center; }
+.resume-note p { margin: 0 0 8px; }
+
+/* Starter: slow playback, word builder, "never heard Vietnamese" */
+.slow-btn { flex: 0 0 auto; border: 1px solid var(--line-strong); background: var(--white); border-radius: 999px; padding: 4px 8px; font-size: 1rem; cursor: pointer; margin-right: 6px; }
+.slow-btn.playing { outline: 3px solid var(--apricot); }
+.slow-btn[hidden] { display: none; }
+.spell-word { font-size: 2.4rem; font-weight: 800; text-align: center; color: var(--ink); margin: 6px 0 4px; min-height: 3rem; letter-spacing: .02em; }
+.tile.mark b { font-size: 1.2rem; }
+.tile.mark small { color: var(--muted); font-weight: 600; }
+.never-heard { margin: 16px auto 0; max-width: 460px; padding: 12px 14px; border-radius: 14px; background: var(--mint-soft); text-align: center; }
+.never-heard p { margin: 0 0 8px; }
+
+/* Sounds & tones chart */
+.sound-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0 22px; }
+.sound-grid.tones { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.sound-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px; border: 1.5px solid var(--line-strong); border-radius: 16px; background: var(--white); color: var(--ink); font: inherit; cursor: pointer; transition: transform 160ms var(--ease), border-color 160ms; }
+.sound-card:hover { transform: translateY(-2px); border-color: var(--teal); }
+.sound-card.playing { outline: 3px solid var(--apricot); }
+.sound-sign { font-size: 1.7rem; font-weight: 800; color: var(--teal-deep); line-height: 1.2; }
+.sound-card.big .sound-sign { font-size: 2.1rem; }
+.sound-name { font-weight: 700; color: var(--apricot-ink); font-size: .9rem; }
+.sound-word { font-size: 1.15rem; font-weight: 700; }
+.sound-en { color: var(--muted); font-size: .88rem; }
+.sound-hint { font-size: .85rem; margin-top: 4px; }
+.center { text-align: center; }
+.level-big.word { font-size: clamp(1.8rem, 9vw, 2.6rem); line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }

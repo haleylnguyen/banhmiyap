@@ -9,6 +9,16 @@ import { mascotImg, burst, countUp, stageFor } from './banhmi.js';
 const encourage = () => { const i = Math.floor(Math.random() * 3); return bie(['Almost — you\'ve got this.', 'Good try! One more look.', 'No worries, this one is tricky.'][i], ['Gần đúng rồi — cố lên nhé.', 'Thử tốt lắm! Xem lại chút nha.', 'Không sao, câu này khó mà.'][i]); };
 
 export const UNGRADED = new Set(['learn', 'dialogue', 'speak']);
+
+/** "Your accent: Central (Huế · Đà Nẵng)", plus a note when the accent was picked at random for a visitor. */
+function accentLine(opts) {
+  if (!opts.region) return null;
+  return h('div.accent-line',
+    h('p', '🗣️ ', bie(`Your accent: ${{ north: 'Northern', central: 'Central', south: 'Southern' }[opts.region]} (${t(opts.region + '_city')})`,
+      `Giọng của bạn: miền ${{ north: 'Bắc', central: 'Trung', south: 'Nam' }[opts.region]} (${t(opts.region + '_city')})`)),
+    opts.randomAccent ? h('p.muted', bie('You didn\'t pick one, so I chose this accent for you at random. You can change it anytime: after you sign up, it\'s in Profile → Settings.',
+      'Bạn chưa chọn nên mình chọn ngẫu nhiên giọng này cho bạn. Bạn đổi lại lúc nào cũng được: sau khi đăng ký, vào Hồ sơ → Cài đặt nhé.')) : null);
+}
 const norm = (s) => String(s).normalize('NFC').toLowerCase().replace(/[.,!?…;:"“”'()]/g, ' ').replace(/\s+/g, ' ').trim();
 const praise = () => { const i = Math.floor(Math.random() * 4); return bie(['Nice!', 'Spot on!', 'Great job!', 'Exactly!'][i], ['Giỏi quá!', 'Chuẩn rồi!', 'Tuyệt vời!', 'Đúng rồi!'][i]); };
 const both = (en, vi) => bie(en || vi || '', vi || en || '');
@@ -42,6 +52,40 @@ function makeShell(root, onClose) {
   return ui;
 }
 
+// What each kind of exercise asks you to do (shown under the "?" button).
+const HELP = {
+  new_phrase: ['Listen to the new phrase and read what it means. Tap ▶ to hear it again. There\'s nothing to answer here, so just tap Continue when you\'re ready.',
+    'Nghe câu mới và đọc nghĩa của câu. Bấm ▶ để nghe lại. Phần này không cần trả lời, bạn sẵn sàng thì bấm Tiếp tục nhé.'],
+  choose_meaning: ['Listen to the Vietnamese, then pick the meaning that matches. Tap ▶ to hear it again.',
+    'Nghe câu tiếng Việt rồi chọn nghĩa đúng. Bấm ▶ để nghe lại.'],
+  choose_vi: ['Read the English, then pick the Vietnamese sentence that says the same thing.',
+    'Đọc câu tiếng Anh rồi chọn câu tiếng Việt có cùng nghĩa.'],
+  what_heard: ['Listen carefully, then pick the sentence you heard. Tap 🔊 to play it again.',
+    'Nghe kỹ rồi chọn câu bạn vừa nghe. Bấm 🔊 để nghe lại.'],
+  dialogue: ['Listen to the whole conversation. Tap ▶ next to a line to hear it again, or hide the English to test yourself. Tap Continue when you\'re done.',
+    'Nghe cả đoạn hội thoại. Bấm ▶ cạnh từng câu để nghe lại, hoặc ẩn tiếng Anh để tự kiểm tra. Nghe xong thì bấm Tiếp tục.'],
+  comprehension: ['Answer a question about the conversation you just heard. If there\'s a line to play, listen to it first.',
+    'Trả lời câu hỏi về đoạn hội thoại bạn vừa nghe. Nếu có câu để nghe, bạn nghe trước nhé.'],
+  speak: ['Listen to the sentence and say it out loud. You can record yourself and compare with the model. This one isn\'t graded.',
+    'Nghe câu mẫu rồi nói to theo. Bạn có thể ghi âm giọng mình để so với câu mẫu. Phần này không chấm điểm.'],
+  culture_q: ['A quick question about Vietnamese culture. Pick the answer you think is right, and you\'ll see a short explanation after.',
+    'Một câu hỏi nhỏ về văn hoá Việt. Chọn đáp án bạn nghĩ là đúng, rồi đọc phần giải thích ngắn nhé.'],
+  roleplay: ['You\'re in a real-life moment. Read what the other person says and pick what you\'d reply. Polite, natural answers keep the face meter happy.',
+    'Bạn đang ở trong một tình huống thật. Đọc câu người kia nói rồi chọn câu bạn sẽ đáp. Trả lời lịch sự, tự nhiên thì thước đo thể diện sẽ vui.'],
+};
+
+/** Help for word order: how many extra words there are, and what the ending mark means. */
+function buildHelp(extra, end) {
+  const en = ['Tap the words in the right order to build the Vietnamese sentence. Tap a word again to take it back.'];
+  const vi = ['Chạm vào các từ theo đúng thứ tự để ghép thành câu tiếng Việt. Chạm lại vào một từ để bỏ ra.'];
+  if (extra === 1) { en.push('There\'s 1 extra word you won\'t need.'); vi.push('Có 1 từ dư, bạn không cần dùng.'); }
+  else if (extra > 1) { en.push(`There are ${extra} extra words you won't need.`); vi.push(`Có ${extra} từ dư, bạn không cần dùng.`); }
+  else { en.push('You\'ll use every word.'); vi.push('Bạn dùng hết tất cả các từ.'); }
+  if (end === '?') { en.push('The “?” at the end means it\'s a question.'); vi.push('Dấu “?” ở cuối cho biết đây là câu hỏi.'); }
+  if (end === '!') { en.push('The “!” at the end means it\'s said with feeling.'); vi.push('Dấu “!” ở cuối cho biết câu được nói với cảm xúc.'); }
+  return [en.join(' '), vi.join(' ')];
+}
+
 function makeScreens(ui, { characters, region }) {
   const { stage } = ui;
   const vi = () => getLang() === 'vi';
@@ -51,17 +95,21 @@ function makeScreens(ui, { characters, region }) {
     const ch = characters.find((c) => c.key === speakerKey) || characters[0] || { name: '', emoji: '🙂' };
     const voice = voiceFor(characters, ch.key, region);
     const btn = h('button.play-btn' + (big ? '.big' : ''), { 'aria-label': t('play'), disabled: true, title: t('audio_soon') }, big ? '🔊' : '▶');
+    // 🐢 plays the same line a little slower (same pitch), for catching every sound.
+    const slow = h('button.slow-btn', { 'aria-label': t('play_slow'), title: t('play_slow'), hidden: true }, '🐢');
     const ready = clipUrl(voice, text).then((url) => {
       if (!url) return null;
       btn.disabled = false;
       btn.title = t('listen_again');
       btn.onclick = () => play(url, btn);
+      slow.hidden = false;
+      slow.onclick = () => play(url, slow, 0.7);
       if (autoplay) play(url, btn);
       return url;
     });
     const el = h('div.speaker-line' + (big ? '.big' : ''),
       h('div.speaker', h('span.avatar', asMe ? '🫵' : ch.emoji), h('span.speaker-name', asMe ? (vi() ? 'Bạn' : 'You') : ch.name)),
-      h('div.bubble', btn, showText ? h('span.line-text', h('span.vi', { lang: 'vi' }, text), en ? h('span.en', en) : null) : null));
+      h('div.bubble', btn, slow, showText ? h('span.line-text', h('span.vi', { lang: 'vi' }, text), en ? h('span.en', en) : null) : null));
     el.ready = ready;
     el.btn = btn;
     return el;
@@ -111,15 +159,69 @@ function makeScreens(ui, { characters, region }) {
     ui.cleanups.push(() => document.removeEventListener('keydown', keyPick));
     return list;
   }
-  const kicker = (key, icon = '') => h('p.kicker', icon ? icon + ' ' : '', b(key));
+  // Every screen header has a small "?" that shows, on tap, how this kind of exercise works.
+  const kicker = (key, icon = '', help = HELP[key]) => {
+    const head = h('p.kicker', icon ? icon + ' ' : '', b(key));
+    if (!help) return head;
+    const box = h('div.help-box', { hidden: true }, both('💡 ' + help[0], help[1]));
+    const btn = h('button.help-btn', { type: 'button', 'aria-label': t('how_it_works'), title: t('how_it_works'), 'aria-expanded': 'false', onclick: () => {
+      box.hidden = !box.hidden;
+      btn.setAttribute('aria-expanded', String(!box.hidden));
+      btn.classList.toggle('on', !box.hidden);
+    } }, '?');
+    return h('div.ex-head', head, btn, box);
+  };
   const viText = (v) => h('span.vi', { lang: 'vi' }, rtext(v, region));
+  // A note can differ by region; an empty note for this region means no note (no fallback to the North).
+  const noteOf = (v) => (v && typeof v === 'object' ? (v[region] || '') : (v || ''));
   const pairText = (o) => both(o.en, o.vi);
+
+  // Starter: build one word from letters and a tone mark (combining accents), watching the word grow.
+  const MARKS = { '\u0301': ['sắc', 'rising'], '\u0300': ['huyền', 'falling'], '\u0309': ['hỏi', 'dipping'], '\u0303': ['ngã', 'broken'], '\u0323': ['nặng', 'heavy'] };
+  function spell(d, result) {
+    const target = String(rtext(d.vi, region)).normalize('NFC');
+    const pieces = shuffle([...d.parts, ...(d.extra || [])]);
+    const bank = h('div.tiles.bank');
+    const line = h('div.tiles.answer.spell-line', { 'aria-label': t('tap_words') });
+    const grown = h('div.spell-word', { lang: 'vi' }, '…');
+    const word = () => Array.from(line.children).map((x) => x.dataset.part).join('').normalize('NFC');
+    const paint = () => { grown.textContent = word() || '…'; ui.footer(b('check'), check, { disabled: line.children.length === 0 }); };
+    const check = () => {
+      const ok = word() === target;
+      tiles.forEach((x) => { x.disabled = true; });
+      line.classList.add(ok ? 'right' : 'wrong');
+      playLine(d.vi, d.speaker);
+      feedback(ok, h('span.vi', { lang: 'vi' }, target), null, () => result(ok));
+    };
+    const tiles = pieces.map((p) => {
+      const mark = MARKS[p];
+      const tile = h('button.tile' + (mark ? '.mark' : ''), { lang: 'vi', 'data-part': p, title: mark ? mark[0] : p, onclick: () => {
+        if (tile.disabled) return;
+        put((tile.parentElement === bank ? line : bank), tile);
+        paint();
+      } }, mark ? h('span', h('b', '◌' + p), h('small', ` ${mark[0]}`)) : p);
+      put(bank, tile);
+      return tile;
+    });
+    const n = (d.extra || []).length;
+    const help = [
+      'Tap the pieces in order: first letters, then the tone mark last. ' + (n ? `There ${n === 1 ? 'is 1 extra piece' : `are ${n} extra pieces`} you won't need.` : ''),
+      'Chạm vào từng mảnh theo thứ tự: chữ cái trước, dấu thanh sau cùng. ' + (n ? `Có ${n} mảnh dư, bạn không cần dùng.` : ''),
+    ];
+    put(stage, kicker('build_word', '', help), h('h2.prompt', d.en), grown, line, bank);
+    ui.footer(b('check'), check, { disabled: true });
+  }
 
   // Each screen calls result(ok) when done: ok is true/false for graded screens, null otherwise.
   return {
     learn(d, result) {
-      put(stage, kicker('new_phrase'), speakerLine(d.vi, d.speaker, { big: true }), h('p.meaning', d.en),
-        (d.note_en || d.note_vi) ? h('div.note', '💡 ', both(d.note_en, d.note_vi)) : null);
+      const meaning = d.lit
+        ? h('dl.idiom',
+          h('dt', b('word_for_word')), h('dd', d.lit),
+          h('dt', b('real_meaning')), h('dd.real', d.en))
+        : h('p.meaning', d.en);
+      put(stage, kicker('new_phrase'), speakerLine(d.vi, d.speaker, { big: true }), meaning,
+        (noteOf(d.note_en) || noteOf(d.note_vi)) ? h('div.note', '💡 ', both(noteOf(d.note_en), noteOf(d.note_vi))) : null);
       ui.footer(b('continue'), () => result(null));
     },
     meaning(d, result) {
@@ -135,11 +237,13 @@ function makeScreens(ui, { characters, region }) {
         choices(d.options, viText, d.answer, (ok) => feedback(ok, viText(d.options[d.answer]), null, () => result(ok))));
     },
     build(d, result) {
+      if (Array.isArray(d.parts)) return spell(d, result);
       const target = rtext(d.vi, region);
       const words = target.split(/\s+/).map((w) => w.replace(/[.,!?…;:"“”]/g, '')).filter(Boolean);
       const extra = (d.extra || []).map((w) => rtext(w, region));
+      const end = (/[?!]\s*$/.exec(target) || [''])[0].trim();
       const bank = h('div.tiles.bank');
-      const line = h('div.tiles.answer', { 'aria-label': t('tap_words') });
+      const line = h('div.tiles.answer', { 'aria-label': t('tap_words'), 'data-end': end || null });
       const check = () => {
         const ok = norm(Array.from(line.children).map((x) => x.textContent).join(' ')) === norm(target);
         tiles.forEach((x) => { x.disabled = true; });
@@ -156,7 +260,12 @@ function makeScreens(ui, { characters, region }) {
         put(bank, tile);
         return tile;
       });
-      put(stage, kicker('build_sentence'), h('h2.prompt', d.en), line, bank, h('p.hint', b('tap_words')));
+      const prompt = d.lit
+        ? h('dl.idiom.compact',
+          h('dt', b('real_meaning')), h('dd.real', d.en),
+          h('dt', b('word_for_word')), h('dd', d.lit))
+        : h('h2.prompt', d.en);
+      put(stage, kicker('build_sentence', '', buildHelp(extra.length, end)), prompt, line, bank, h('p.hint', b('tap_words')));
       ui.footer(b('check'), check, { disabled: true });
     },
     dialogue(d, result) {
@@ -312,8 +421,27 @@ export function runLesson(root, opts) {
   const queue = exercises.map((ex) => ({ ex, retry: false }));
   let pos = -1, correct = 0, part = 0, finished = false;
 
+  // Signed-in learners keep their place: leave in the middle and the lesson picks up there next time (on this device).
+  const saveKey = opts.saveKey || null;
+  const saved = (() => {
+    if (!saveKey) return null;
+    try {
+      const s = JSON.parse(localStorage.getItem(saveKey) || 'null');
+      if (s && s.n === exercises.length && s.pos > 0 && s.pos < exercises.length + (s.retries || []).length && Date.now() - s.at < 30 * 864e5) return s;
+    } catch { /* ignore */ }
+    return null;
+  })();
+  const keep = () => {
+    if (!saveKey || pos < 1 || finished) return;
+    try {
+      localStorage.setItem(saveKey, JSON.stringify({ n: exercises.length, pos, correct,
+        retries: queue.slice(exercises.length).map((q) => exercises.indexOf(q.ex)), at: Date.now() }));
+    } catch { /* ignore */ }
+  };
+  const forget = () => { if (saveKey) try { localStorage.removeItem(saveKey); } catch { /* ignore */ } };
+
   const ui = makeShell(root, async () => {
-    if (pos < 0 || finished || await confirmBox(b('quit_lesson'), b('leave'), b('stay'))) { ui.destroy(); opts.onExit(); }
+    if (pos < 0 || finished || await confirmBox(b(saveKey ? 'quit_lesson_saved' : 'quit_lesson'), b('leave'), b('stay'))) { ui.destroy(); opts.onExit(); }
   });
   ui.stageN = opts.stage || 1;
   const screens = makeScreens(ui, opts);
@@ -326,6 +454,7 @@ export function runLesson(root, opts) {
 
   function next() {
     pos++;
+    keep();
     ui.progress(Math.min(1, pos / queue.length));
     if (pos >= queue.length) return lesson.card ? cultureCard() : finish();
     const item = queue[pos];
@@ -350,16 +479,31 @@ export function runLesson(root, opts) {
 
   function intro() {
     ui.reset();
-    const minutes = Math.max(15, Math.round(exercises.length * 0.6));
+    const starter = String(lesson.code || '').startsWith('A0');
+    const minutes = starter ? Math.max(8, Math.round(exercises.length * 0.4)) : Math.max(15, Math.round(exercises.length * 0.6));
     put(ui.stage, h('div.intro',
       h('div.mascot-say', mascotImg('greet', ui.stageN || 1, 92), h('span.say-bubble', bie('Chào bạn! Ready for today\'s bánh mì?', 'Chào bạn! Sẵn sàng cho ổ bánh mì hôm nay chưa?'))),
       h('p.kicker', { style: { justifyContent: 'center' } }, lesson.code || ''),
       h('h1', trb(lesson, 'title')),
       h('p.lead', trb(lesson, 'intro')),
       h('div.intro-ticket',
-        h('p.meta', `⏱ ~${minutes}–${minutes + 8} ${t('lesson_minutes')} · ⭐ ${lesson.xp} XP`),
-        h('ol.parts-list', [1, 2, 3, 4, 5].map((n) => h('li', b('part' + n)))))));
-    ui.footer(b('start'), next);
+        h('p.meta', `⏱ ~${minutes}–${minutes + (starter ? 4 : 8)} ${t('lesson_minutes')} · ⭐ ${lesson.xp} XP`),
+        starter ? h('p.muted', h('a', { href: '#/sounds', target: '_blank' }, '🔤 ', bie('Open the sounds & tones chart', 'Mở bảng chữ cái & thanh điệu'))) : null,
+        accentLine(opts),
+        h('ol.parts-list', [1, 2, 3, 4, 5].map((n) => h('li', b('part' + n)))),
+        saved ? h('div.resume-note',
+          h('p', '🔖 ', bie(`Welcome back! You stopped at step ${saved.pos + 1} of ${exercises.length + saved.retries.length}, so let's pick up right there.`,
+            `Chào mừng bạn quay lại! Lần trước bạn dừng ở bước ${saved.pos + 1}/${exercises.length + saved.retries.length}, mình học tiếp từ đó nhé.`)),
+          h('button.btn.small.ghost', { type: 'button', onclick: () => { forget(); ui.footer(b('start'), next); put(clear(ui.stage.querySelector('.resume-note')), h('p.muted', bie('Okay, starting fresh! 🌱', 'Được rồi, mình học lại từ đầu nhé! 🌱'))); } },
+            bie('Start over instead', 'Học lại từ đầu'))) : null)));
+    ui.footer(saved ? b('continue') : b('start'), saved ? resume : next);
+  }
+
+  function resume() {
+    correct = saved.correct || 0;
+    for (const i of saved.retries || []) if (exercises[i]) queue.push({ ex: exercises[i], retry: true });
+    pos = saved.pos - 1;
+    next();
   }
 
   function cultureCard() {
@@ -374,6 +518,7 @@ export function runLesson(root, opts) {
 
   async function finish() {
     finished = true;
+    forget();
     ui.reset();
     ui.footer(b('loading'), () => {}, { disabled: true });
     let res = null;
@@ -429,7 +574,10 @@ export function runPlacement(root, opts) {
   function intro() {
     ui.reset();
     put(ui.stage, h('div.intro', h('p.kicker', '🧭'), h('h1', b('placement')), h('p.lead', b('placement_intro')),
-      h('p.meta', t('level_names'))));
+      h('p.meta', t('level_names')), accentLine(opts),
+      h('div.never-heard',
+        h('p', '🌱 ', bie('Never heard Vietnamese before? No test needed: start from zero with the Starter lessons.', 'Chưa từng nghe tiếng Việt? Không cần làm bài đâu: bắt đầu từ con số 0 với các bài Làm quen nhé.')),
+        h('button.btn.secondary', { type: 'button', onclick: () => { ui.destroy(); opts.onDone('A0'); } }, bie('Start from zero', 'Bắt đầu từ con số 0')))));
     ui.footer(b('start'), ask);
   }
   function ask() {
@@ -445,7 +593,7 @@ export function runPlacement(root, opts) {
       qi++;
       const wrong = qi - right;
       const need = Math.ceil(qs.length * 0.75);
-      if (wrong > qs.length - need) { result(level); return; }   // too many mistakes: start here
+      if (wrong > qs.length - need) { result(level === 'A1' && right < 2 ? 'A0' : level); return; }   // too many mistakes: start here (or at Starter)
       if (qi >= qs.length) {                                         // level passed
         li++; qi = 0; right = 0;
         if (li >= levels.length) { result(levels[levels.length - 1]); return; }
@@ -457,8 +605,8 @@ export function runPlacement(root, opts) {
     placed = level;
     ui.reset();
     ui.progress(1);
-    put(ui.stage, h('div.results', h('p.kicker', '🧭 ', b('placement')), h('h2', b('placement_result')), h('div.level-big', level),
-      h('p.muted', bie(...({ A1: ['Beginner', 'Mới bắt đầu'], A2: ['Elementary', 'Sơ cấp'], B1: ['Intermediate', 'Trung cấp'], B2: ['Upper-intermediate', 'Trung cao cấp'], C1: ['Advanced', 'Nâng cao'], C2: ['Mastery', 'Thành thạo'] }[level] || ['', ''])))));
+    put(ui.stage, h('div.results', h('p.kicker', '🧭 ', b('placement')), h('h2', b('placement_result')), h('div.level-big' + (level === 'A0' ? '.word' : ''), level === 'A0' ? bie('Starter', 'Làm quen') : level),
+      h('p.muted', bie(...({ A0: ['From zero: sounds, tones and your first words', 'Từ con số 0: âm, thanh điệu và những câu đầu tiên'], A1: ['Beginner', 'Mới bắt đầu'], A2: ['Elementary', 'Sơ cấp'], B1: ['Intermediate', 'Trung cấp'], B2: ['Upper-intermediate', 'Trung cao cấp'], C1: ['Advanced', 'Nâng cao'], C2: ['Mastery', 'Thành thạo'] }[level] || ['', ''])))));
     ui.footer(b('placement_start_here'), () => { ui.destroy(); opts.onDone(level); }, {},
       h('button.btn.ghost', { onclick: () => { li = 0; qi = 0; right = 0; done = 0; placed = null; ask(); } }, b('placement_retake')));
   }

@@ -64,8 +64,31 @@ export async function clipUrl(voice, text) {
 }
 
 let current = null;
-export function play(url, button) {
+
+// Bluetooth headphones and some phones put the speaker to sleep between sounds and wake it up when a clip starts,
+// cutting off the first sounds ("Chào anh" heard as "hào anh"). A silent, always-running Web Audio stream keeps
+// the output awake once the learner has tapped play.
+let wake = null;
+function keepAudioAwake() {
+  try {
+    if (!wake) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.0001; // inaudible, but enough to keep the output device open
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      wake = ctx;
+    }
+    if (wake.state === 'suspended') wake.resume();
+  } catch { /* no Web Audio: clips still play, just without the warm-up */ }
+}
+
+export function play(url, button, rate = 1) {
   if (!url) return;
+  keepAudioAwake();
   if (current) { current.pause(); current = null; }
   const a = new Audio(url);
   current = a;
@@ -74,6 +97,7 @@ export function play(url, button) {
     const off = () => button.classList.remove('playing');
     a.addEventListener('ended', off); a.addEventListener('pause', off); a.addEventListener('error', off);
   }
+  if (rate !== 1) { a.playbackRate = rate; a.preservesPitch = true; }
   a.play().catch(() => { if (button) button.classList.remove('playing'); });
   return a;
 }

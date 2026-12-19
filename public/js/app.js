@@ -6,8 +6,11 @@ import { runLesson, runPlacement } from './player.js';
 import { REGIONS, rtext, spokenLines, voiceFor, clipUrl, play, stop } from './audio.js';
 import { FILLINGS, SUPPORTER_FILLINGS, fillingName, finishedUnits, banhMiPic, stageFor, STAGES, mascotImg, burst, levelPhoto, rarePhoto, MASCOT, bmLine, BM_RARE_LINE } from './banhmi.js';
 
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const LESSONS_PER_LEVEL = { A1: 10, A2: 12, B1: 12, B2: 12, C1: 12, C2: 12 };
+const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+// A0 is the Starter level ("Làm quen") for people who have never heard Vietnamese.
+const lvName = (lv) => (lv === 'A0' ? b('starter') : lv);
+const lvEn = (lv) => (lv === 'A0' ? 'Starter' : lv), lvVi = (lv) => (lv === 'A0' ? 'Làm quen' : lv);
+const LESSONS_PER_LEVEL = { A0: 6, A1: 10, A2: 12, B1: 12, B2: 12, C1: 12, C2: 12 };
 const AVATARS = ['🥖', '🍜', '☕', '🌶️', '🥢', '🐉', '🪷', '🛵', '🏮', '🍵', '🥥', '🐃'];
 const SUPPORTER_AVATARS = ['👑', '🧑‍🍳', '🌟', '🦄'];
 
@@ -24,6 +27,48 @@ const vi = () => getLang() === 'vi';
 function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* ignore */ } }
 function read(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function region() { return state.profile ? state.profile.region : (read('bmy.region') || 'north'); }
+function chosenRegion() { return REGIONS.includes(read('bmy.region')) ? read('bmy.region') : null; }
+
+/** Visitors choose their accent before a trial lesson or the placement test. Skipping picks one at random (and says so). */
+function askAccent() {
+  return new Promise((resolve) => {
+    let picked = null;
+    const finish = () => {
+      overlay.remove();
+      const random = !picked;
+      const r = picked || REGIONS[Math.floor(Math.random() * REGIONS.length)];
+      store('bmy.region', r);
+      resolve({ region: r, random });
+    };
+    const btns = REGIONS.map((r) => {
+      const btn = h('button.accent', { type: 'button', role: 'radio', 'aria-checked': 'false', onclick: async () => {
+        picked = r;
+        btns.forEach((x) => { x.classList.toggle('selected', x === btn); x.setAttribute('aria-checked', String(x === btn)); });
+        const url = await clipUrl(voiceFor(state.characters, 'lan', r), 'Xin chào.');
+        if (url) play(url, btn);
+      } }, h('span.accent-name', b(r)), h('span.accent-city', t(r + '_city')));
+      return btn;
+    });
+    const overlay = h('div.modal-overlay', { onclick: (e) => { if (e.target === overlay) finish(); } },
+      h('div.modal.accent-modal', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'accent-title' },
+        h('h2#accent-title', '🗣️ ', bie('Which accent would you like to learn?', 'Bạn muốn học giọng miền nào?')),
+        h('p', bie('Every lesson will speak this accent and use the words people there say every day. Tap one to hear a little "Xin chào".',
+          'Cả bài học sẽ nói đúng giọng và dùng đúng những từ người miền đó nói hằng ngày. Bấm vào để nghe thử một câu "Xin chào" nhé.')),
+        h('div.accent-picker', { role: 'radiogroup' }, btns),
+        h('p.muted', bie('Not sure? Skip it and I\'ll pick one for you. You can change it anytime later.', 'Chưa biết chọn sao? Cứ bỏ qua, mình chọn giúp bạn. Sau này đổi lại lúc nào cũng được.')),
+        h('div.row.end',
+          h('button.btn.ghost', { type: 'button', onclick: () => { picked = null; finish(); } }, bie('Pick one for me', 'Chọn giúp mình')),
+          h('button.btn', { type: 'button', onclick: finish }, bie('Let\'s start', 'Bắt đầu thôi')))));
+    document.body.appendChild(overlay);
+    btns[0].focus();
+  });
+}
+let randomAccent = false;
+async function ensureAccent() {
+  if (signedIn() || chosenRegion()) return;
+  const res = await askAccent();
+  randomAccent = res.random;
+}
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
 
 async function loadCourse(force = false) {
@@ -71,7 +116,8 @@ function frame(content, { bare = false, wide = false } = {}) {
   clear(app);
   if (bare || !signedIn()) {
     put(app, h('header.topbar', logo(), h('div.row', langToggle(),
-      signedIn() ? h('a.btn.small', { href: '#/learn' }, b('learn')) : h('a.btn.small.ghost', { href: '#/login' }, b('sign_in'))), giftStrip()),
+      ...(signedIn() ? [h('a.btn.small', { href: '#/learn' }, b('learn'))]
+        : [h('a.btn.small.secondary', { href: '#/signup' }, b('sign_up')), h('a.btn.small.ghost', { href: '#/login' }, b('sign_in'))])), giftStrip()),
     h('main.page' + (wide ? '.wide' : ''), content), footer());
     return;
   }
@@ -90,11 +136,12 @@ function frame(content, { bare = false, wide = false } = {}) {
 }
 /** The thank-you + gift bar shown at the top of every page (except the Support page itself and lessons). */
 function giftStrip() {
-  if (location.hash.startsWith('#/support')) return null;
+  // Visitors who haven't signed in see only the header, without the gift strip.
+  if (!signedIn() || location.hash.startsWith('#/support')) return null;
   return h('div.gift-strip',
     h('span.gift-thanks', bie('Thank you for being here!', 'Cảm ơn bạn đã ghé!')),
     h('a.btn.small.secondary.gift-btn', { href: '#/support' }, '🥖 ', bie('Gift me a bánh mì', 'Tặng mình một ổ bánh mì')),
-    h('a.gift-link', { href: '#/support' }, bie('Little thank-you surprises', 'Quà cảm ơn nho nhỏ')));
+    h('a.gift-link', { href: '#/support' }, bie('My little thank-yous to you', 'Quà cảm ơn mình gửi bạn')));
 }
 function footer() {
   return h('footer.site-foot', h('p', h('a', { href: '#/about' }, bie('About', 'Giới thiệu')), ' · ', h('a', { href: '#/mailbox' }, '📮 ', bie('Mailbox', 'Hộp thư góp ý')), ' · ', h('a', { href: '#/support' }, '💛 ', bie('Support', 'Ủng hộ')), ' · ', h('a', { href: 'privacy.html' }, bie('Privacy', 'Quyền riêng tư'))), h('p.muted', b('footer')));
@@ -107,19 +154,41 @@ function streakChip() { return state.profile ? h('span.chip.streak', { title: t(
 function loading() { return h('div.loading', h('div.spinner'), h('p', b('loading'))); }
 
 // ---------------------------------------------------------------- home (visitors)
-function accentPicker(onPick) {
-  const cur = region();
-  return h('div.accent-picker', { role: 'radiogroup', 'aria-label': t('pick_accent') },
-    REGIONS.map((r) => {
-      const btn = h('button.accent' + (cur === r ? '.selected' : ''), { role: 'radio', 'aria-checked': String(cur === r), onclick: async () => {
-        onPick(r);
-        btn.parentElement.querySelectorAll('.accent').forEach((x) => { x.classList.remove('selected'); x.setAttribute('aria-checked', 'false'); });
-        btn.classList.add('selected'); btn.setAttribute('aria-checked', 'true');
-        const url = await clipUrl(voiceFor(state.characters, 'lan', r), 'Xin chào.');
-        if (url) play(url, btn);
-      } }, h('span.accent-name', b(r)), h('span.accent-city', t(r + '_city')));
-      return btn;
-    }));
+// The landing page greets visitors in each region's own words; Lan reads each one in that region's voice.
+// Keep in step with LANDING_LINES in scripts/voices/generate.py, which records these three clips.
+const WELCOME = {
+  north: ['Chào bạn nhé! Vui quá vì bạn đã ghé tiệm bánh mì của mình. Mời bạn xem thực đơn hôm nay nhé!', 'Hi there! I\'m so glad you stopped by my bánh mì shop. Please take a look at today\'s menu!'],
+  central: ['Chào bạn nghe! Mừng chi lạ khi bạn ghé tiệm bánh mì của mình. Mời bạn coi thực đơn bữa ni nghe!', 'Hi there! I\'m so happy you came by my bánh mì shop. Come have a look at today\'s menu!'],
+  south: ['Chào bạn nha! Vui dữ lắm khi bạn ghé tiệm bánh mì của mình. Mời bạn coi thực đơn bữa nay nha!', 'Hey there! I\'m super happy you stopped by my bánh mì shop. Come check out today\'s menu!'],
+};
+function welcomeCards() {
+  return h('div.welcome-cards', REGIONS.map((r) => {
+    const [vi, en] = WELCOME[r];
+    const said = h('div.welcome-said', { hidden: true }, h('p.welcome-text', { lang: 'vi' }, vi), h('p.welcome-en', en));
+    const card = h('button.welcome-card', { type: 'button', 'aria-expanded': 'false', onclick: async () => {
+      said.hidden = false;
+      card.setAttribute('aria-expanded', 'true');
+      const voice = voiceFor(state.characters, 'lan', r);
+      const url = (await clipUrl(voice, vi)) || (await clipUrl(voice, 'Xin chào.'));
+      if (url) play(url, card);
+    } }, h('span.welcome-region', '🔊 ', b(r), h('small', ` · ${t(r + '_city')}`)),
+      h('span.welcome-hint', bie('Tap to hear my hello in this accent', 'Bấm để nghe lời chào giọng miền này')), said);
+    return card;
+  }));
+}
+
+/** The landing page's little menu: the two trial lessons, one for each taste. */
+function trialMenu() {
+  const ticket = h('div.hero-ticket.ticket', h('b', bie("Today's menu", 'Thực đơn hôm nay')));
+  loadCourse().then(() => {
+    const ls = allLessons();
+    const pick = (id) => ls.find((l) => l.id === id);
+    const items = [['beginner', '🌱', pick(state.settings.demo_beginner_lesson_id)], ['advanced', '🌶️', pick(state.settings.demo_advanced_lesson_id)]]
+      .filter(([, , l]) => l)
+      .map(([k, icon, l]) => h('a.menu-item', { href: `#/demo/${k}` }, h('span.menu-icon', icon), h('span', trb(l, 'title'), h('small', ` ${lvEn(String(l.code || '').slice(0, 2))}`))));
+    put(ticket, ...items, h('small.menu-pick', bie('Pick one to suit your taste! 😋', 'Chọn một món tùy khẩu vị của bạn nha! 😋')));
+  }).catch(() => {});
+  return ticket;
 }
 
 function homeView() {
@@ -131,19 +200,21 @@ function homeView() {
         h('p.kicker', 'Bánh Mì Yap · ', bie('a cozy little corner for learning to speak Vietnamese', 'góc nhỏ để học nói tiếng Việt')),
         h('h1', b('tagline')),
         h('p.sub', b('sub')),
-        h('h3', b('pick_accent')),
-        accentPicker((r) => store('bmy.region', r)),
+        h('h3', bie('Welcome to my little bánh mì shop! 🥖', 'Chào mừng bạn đến tiệm bánh mì nhỏ của mình! 🥖')),
+        welcomeCards(),
         h('div.demo-buttons',
           h('a.demo-btn', { href: '#/demo/beginner' }, h('span.big', '🌱 ', b('try_new')), h('span', b('try_new_sub'))),
           h('a.demo-btn.adv', { href: '#/demo/advanced' }, h('span.big', '🌶️ ', b('try_adv')), h('span', b('try_adv_sub')))),
-        h('a.placement-link', { href: '#/placement' }, '🧭 ', b('placement_cta'), placed ? h('span.tag', placed) : null),
-        h('p.signin-line', h('a.btn.secondary', { href: '#/signup' }, b('sign_up')), ' ', h('a.btn.ghost', { href: '#/login' }, b('sign_in')))),
+        h('a.placement-link', { href: '#/placement' }, '🧭 ', b('placement_cta'), placed ? h('span.tag', lvName(placed)) : null),
+        h('a.placement-link', { href: '#/sounds' }, '🔤 ', bie('Peek at the sounds & tones chart', 'Xem bảng chữ cái & thanh điệu')),
+        h('p.signin-line', h('a.btn.secondary', { href: '#/signup' }, b('sign_up')), ' ', h('a.btn.ghost', { href: '#/login' }, b('sign_in'))),
+        h('p.web-note', '🌐 ', bie('Bánh Mì Yap is a website, so you can open it on your computer or your phone, with nothing to install.', 'Bánh Mì Yap là một website, bạn mở trên máy tính hay điện thoại đều được, không cần cài gì cả.'))),
       h('div.hero-art',
         h('img', { src: 'img/logo.webp', alt: 'Bánh Mì Yap — Learn a little. Yap a lot.', width: 1200, height: 800 }),
-        h('div.hero-ticket.ticket', h('b', bie("Today's menu", 'Thực đơn hôm nay')), h('span', bie('Greetings · 20–30 min', 'Chào hỏi · 20–30 phút'))))),
+        trialMenu())),
     h('section.features',
       [['🗣️', 'feat_regions'], ['🏮', 'feat_culture'], ['🔥', 'feat_game'], ['💚', 'feat_free']].map(([i, k]) =>
-        h('div.feature', h('span.f-icon', i), h('h3', b(k)), h('p', b(k + '_sub')))))), { wide: true });
+        h('a.feature', { href: '#/signup' }, h('span.f-icon', i), h('h3', b(k)), h('p', b(k + '_sub')))))), { wide: true });
 }
 
 // ---------------------------------------------------------------- auth
@@ -161,16 +232,16 @@ function loginEmail(raw) {
 function authError(ex, isUp) {
   const code = ex && ex.code, msg = String((ex && ex.message) || '');
   if (code === 'user_already_exists' || code === 'email_exists' || /already (been )?registered|already exists/i.test(msg))
-    return h('span', bie('An account with this email/username is already registered.', 'Tài khoản với email/tên đăng nhập này đã được đăng ký rồi.'), ' ',
+    return h('span', bie('Looks like you already have an account with this email or username.', 'Hình như bạn đã có tài khoản với email hoặc tên đăng nhập này rồi đó.'), ' ',
       h('a', { href: '#/login' }, bie('Sign in instead', 'Đăng nhập nhé')));
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg))
-    return bie('Wrong email/username or password.', 'Sai email/tên đăng nhập hoặc mật khẩu.');
+    return bie('Hmm, that email/username and password don\'t match. Could you check them again?', 'Hmm, email/tên đăng nhập và mật khẩu chưa khớp. Bạn kiểm tra lại giúp mình nhé?');
   if (code === 'weak_password' || /password should be/i.test(msg))
-    return bie('Please use a longer password (at least 8 characters).', 'Mật khẩu cần dài hơn (ít nhất 8 ký tự).');
+    return bie('Your password needs at least 8 characters.', 'Mật khẩu cần ít nhất 8 ký tự nha.');
   if (code === 'email_address_invalid' || /email address .* is invalid/i.test(msg))
     return bie('This email doesn\'t look right — check it, or use a username instead.', 'Email này có vẻ chưa đúng — kiểm tra lại, hoặc dùng tên đăng nhập nhé.');
   if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || /rate limit/i.test(msg))
-    return bie('Too many attempts — please wait a minute and try again.', 'Thử nhiều lần quá — đợi một phút rồi thử lại nhé.');
+    return bie('That\'s a lot of tries! Take a little breather and try again in a minute.', 'Bạn thử nhiều lần quá rồi! Nghỉ xíu rồi một phút nữa thử lại nhé.');
   return msg || t('error');
 }
 
@@ -179,7 +250,7 @@ function authView(mode) {
   const isUp = mode === 'signup';
   const err = h('p.error', { role: 'alert' });
   const name = h('input', { type: 'text', autocomplete: 'name', maxLength: 40, required: true });
-  const who = h('input', { type: 'text', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: false, maxLength: 120, required: true, placeholder: t('login_id_ph') });
+  const who = h('input', { type: 'text', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: false, maxLength: 120, required: true });
   const pw = passwordField({ autocomplete: isUp ? 'new-password' : 'current-password' });
   const pw2 = isUp ? passwordField({ autocomplete: 'new-password' }) : null;
   const fail = (node, focus) => { clear(err); put(err, node); if (focus) focus.focus(); };
@@ -191,13 +262,15 @@ function authView(mode) {
     if (!login) return fail(who.value.includes('@')
       ? bie('This email doesn\'t look right.', 'Email này có vẻ chưa đúng.')
       : bie('Usernames are 3–30 letters or numbers (also . _ -), no spaces.', 'Tên đăng nhập gồm 3–30 chữ cái hoặc số (có thể dùng . _ -), không có dấu cách.'), who);
-    if (isUp && pw.input.value !== pw2.input.value) return fail(bie('The two passwords don\'t match.', 'Hai mật khẩu chưa giống nhau.'), pw2.input);
+    if (isUp && pw.input.value !== pw2.input.value) return fail(bie('The two passwords don\'t match yet. Could you type them again?', 'Hai mật khẩu chưa giống nhau. Bạn nhập lại giúp mình nhé.'), pw2.input);
     pw.hide(); if (pw2) pw2.hide(); // hide the password again before sending
+    if (isUp) await ensureAccent();
     busy(submit, true);
     try {
       if (isUp) {
-        const res = await api.signUp(login, pw.input.value, { display_name: name.value.trim(), region: region(), ui_lang: getLang(), level: read('bmy.placedLevel') || 'A1' });
+        const res = await api.signUp(login, pw.input.value, { display_name: name.value.trim(), region: region(), ui_lang: getLang(), level: read('bmy.placedLevel') || 'A0' });
         if (res && !res.session) put(err, bie('Check your email to confirm your account.', 'Kiểm tra email để xác nhận tài khoản.'));
+        else if (randomAccent) toast(bie('I picked an accent for you at random. You can change it anytime in Profile → Settings.', 'Mình đã chọn ngẫu nhiên một giọng miền cho bạn. Bạn đổi lại lúc nào cũng được trong Hồ sơ → Cài đặt nhé.'), 'info', 8000);
       } else await api.signIn(login, pw.input.value);
     } catch (ex) { fail(authError(ex, isUp)); } finally { busy(submit, false); }
   } },
@@ -206,6 +279,7 @@ function authView(mode) {
   h('label', b('password'), pw.wrap),
   isUp ? h('label', b('password_again'), pw2.wrap) : null,
   isUp ? h('p.hint', b('pw_hint')) : null,
+  isUp ? accentChoiceLine() : null,
   err, submit);
   // Left (top on phones): the real bánh mì, a greeting and three reasons to sign up. Right: the form.
   const art = h('aside.auth-art',
@@ -217,17 +291,46 @@ function authView(mode) {
       h('li', h('span.auth-perk-icon', '🥖'), bie('Collect fillings for your bánh mì', 'Sưu tầm nhân cho ổ bánh mì của bạn'))));
   frame(h('div.auth-layout', art, h('div.auth-card.card',
     h('h1', isUp ? b('sign_up') : b('sign_in')),
-    h('button.btn.big.full.google', { onclick: async (e) => { const btn = e.currentTarget; busy(btn, true); try { await api.signInGoogle(); } catch (ex) { err.textContent = ex.message; busy(btn, false); } } },
+    h('button.btn.big.full.google', { onclick: async (e) => {
+      const btn = e.currentTarget;
+      if (isUp) { await ensureAccent(); store('bmy.newSignup', '1'); }
+      busy(btn, true);
+      try { await api.signInGoogle(); } catch (ex) { err.textContent = ex.message; busy(btn, false); }
+    } },
       h('span.g', 'G'), b('with_google')),
-    h('p.auth-note', '💛 ', bie('Free — I only use your name and email/username to save your progress.', 'Miễn phí — mình chỉ dùng tên và email/tên đăng nhập để lưu tiến độ của bạn.'), ' ', h('a', { href: 'privacy.html' }, bie('Privacy', 'Quyền riêng tư'))),
+    h('p.auth-note', '💛 ', bie('It\'s free! I only use your name and your email or username to save your progress.', 'Miễn phí nha! Mình chỉ dùng tên và email hoặc tên đăng nhập để lưu tiến độ học của bạn.'), ' ', h('a', { href: 'privacy.html' }, bie('Privacy', 'Quyền riêng tư'))),
     h('div.or', h('span', b('or'))),
     form,
+    isUp ? null : h('div.forgot', h('span.forgot-icon', '🔑'), h('div', h('a', { href: '#/mailbox/other' }, bie('Forgot your password?', 'Quên mật khẩu?')),
+      h('span.muted', bie('No worries! Send me a note with your username and a way to reach you, and I\'ll set up a temporary password for you.', 'Đừng lo nhé! Nhắn mình tên đăng nhập và cách liên lạc với bạn, mình sẽ đặt giúp bạn một mật khẩu tạm.')))),
     h('p.switch', isUp ? b('have_account') : b('no_account'), ' ', h('a', { href: isUp ? '#/login' : '#/signup' }, isUp ? b('sign_in') : b('sign_up'))))), { wide: true });
   // Focus the first field on wide screens only: on phones it would scroll past the greeting.
   if (window.matchMedia('(min-width: 860px)').matches) (isUp ? name : who).focus();
 }
 
+/** On the sign-up page: which accent the new account will learn, with a way to change it. */
+function accentChoiceLine() {
+  const line = h('p.accent-choice');
+  const paint = () => {
+    const r = chosenRegion();
+    put(clear(line), '🗣️ ', r
+      ? bie(`You'll learn the ${{ north: 'Northern', central: 'Central', south: 'Southern' }[r]} accent (${t(r + '_city')}).`, `Bạn sẽ học giọng miền ${{ north: 'Bắc', central: 'Trung', south: 'Nam' }[r]} (${t(r + '_city')}).`)
+      : bie('You\'ll choose your accent in a moment.', 'Lát nữa bạn sẽ chọn giọng miền nhé.'),
+      ' ', h('a', { href: '#', onclick: async (e) => { e.preventDefault(); await askAccent(); randomAccent = false; paint(); } }, r ? bie('Change', 'Đổi') : bie('Choose now', 'Chọn ngay')));
+  };
+  paint();
+  return line;
+}
+
 async function claimPending() {
+  // A new Google account starts with the default accent: give it the one the visitor chose before signing up.
+  if (read('bmy.newSignup')) {
+    store('bmy.newSignup', null);
+    const r = chosenRegion();
+    if (r && state.profile && state.profile.region !== r && !state.progress.size) {
+      try { state.profile = await api.updateProfile({ region: r }); } catch { /* ignore */ }
+    }
+  }
   let pending = null;
   try { pending = JSON.parse(read('bmy.pendingDemo') || 'null'); } catch { /* ignore */ }
   store('bmy.pendingDemo', null);
@@ -251,7 +354,7 @@ async function learnView() {
   frame(loading());
   await Promise.all([loadCourse(), loadLearner()]);
   const p = state.profile;
-  const level = ss.get('bmy.level') || p.level || 'A1';
+  const level = ss.get('bmy.level') || p.level || 'A0';
   const lessons = allLessons();
   const nextLesson = lessons.find((l) => l.unit.level === level && !state.progress.has(l.id)) || lessons.find((l) => !state.progress.has(l.id));
   const done = finishedUnits(state.course, new Set(state.progress.keys())).length;
@@ -273,10 +376,15 @@ async function learnView() {
       ss.set('bmy.level', lv);
       if (p.level !== lv) api.updateProfile({ level: lv }).then((np) => { state.profile = np; }).catch(() => {});
       learnView();
-    } }, lv)));
+    } }, lvName(lv))));
 
   const units = state.course.filter((u) => u.level === level);
   const count = units.reduce((s, u) => s + u.lessons.length, 0);
+  const starterNote = level === 'A0'
+    ? h('p.notice', '🌱 ', bie('New to Vietnamese? You\'re in the right place: start here, one sound at a time. ', 'Mới làm quen tiếng Việt? Bạn đến đúng chỗ rồi: bắt đầu từ đây, từng âm một nhé. '),
+      h('a', { href: '#/sounds' }, '🔤 ', bie('Sounds & tones chart', 'Bảng chữ cái & thanh điệu')))
+    : (level === 'A1' && !state.progress.size ? h('p.notice', '🌱 ', bie('Never heard Vietnamese before? ', 'Chưa từng nghe tiếng Việt? '),
+      h('a', { href: '#', onclick: (e) => { e.preventDefault(); ss.set('bmy.level', 'A0'); learnView(); } }, bie('Start with the Starter lessons', 'Bắt đầu với các bài Làm quen nhé'))) : null);
   const list = h('div.units', units.map((u) => h('section.unit',
     h('header.unit-head', h('span.unit-emoji', u.emoji), h('div', h('p.kicker', u.code), h('h2', trb(u, 'title')), h('p.muted', trb(u, 'description')))),
     h('ol.lesson-list', u.lessons.map((l) => {
@@ -285,11 +393,11 @@ async function learnView() {
       return h('li', h('a.lesson-row' + (pr ? '.done' : '') + (isNext ? '.next' : ''), { href: `#/lesson/${l.id}` },
         h('span.dot', pr ? (pr.perfect ? '💯' : '✓') : isNext ? '▶' : ''),
         h('span.l-text', h('span.l-code', l.code), h('span.l-title', trb(l, 'title'))),
-        h('span.l-meta', pr ? b('review') : `⏱ 20–30′ · ⭐ ${l.xp}`)));
+        h('span.l-meta', pr ? b('review') : `⏱ ${u.level === 'A0' ? '10–15' : '20–30'}′ · ⭐ ${l.xp}`)));
     })))));
   const goalDone = todayXp() >= p.daily_goal;
-  frame([head, goalDone ? h('p.notice.good', '✅ ', bie('You hit today\'s goal — see you tomorrow (or keep going!).', 'Hôm nay bạn đã đạt mục tiêu — hẹn mai nhé (hoặc học tiếp!).')) : null,
-    tabs, list, count < LESSONS_PER_LEVEL[level] ? h('p.coming-soon', '🥖 ', b('coming_soon')) : null]);
+  frame([head, goalDone ? h('p.notice.good', '✅ ', bie('You reached today\'s goal! 🎉 See you tomorrow — or keep going if you\'re having fun.', 'Bạn đạt mục tiêu hôm nay rồi! 🎉 Hẹn bạn ngày mai nha — hoặc học tiếp nếu đang vui.')) : null,
+    tabs, starterNote, list, count < LESSONS_PER_LEVEL[level] ? h('p.coming-soon', '🥖 ', b('coming_soon')) : null]);
 }
 
 /** "Next: day 7 — a full bánh mì" (bilingual) */
@@ -315,6 +423,7 @@ function supportNudge() {
   return h('a.support-nudge', { href: '#/support' }, '🥖 ', bie('Enjoying Bánh Mì Yap? Gift me a bánh mì — it would make my day!', 'Bạn thấy Bánh Mì Yap hay? Tặng mình một ổ bánh mì nhé — mình sẽ vui cả ngày!'));
 }
 async function lessonView(id, demoKind) {
+  if (demoKind) await ensureAccent();
   frame(loading(), { bare: true });
   let lessonId = id;
   if (demoKind) lessonId = demoKind === 'advanced' ? state.settings.demo_advanced_lesson_id : state.settings.demo_beginner_lesson_id;
@@ -329,7 +438,8 @@ async function lessonView(id, demoKind) {
   const idx = lessons.findIndex((l) => l.id === lesson.id);
   const nextL = !demoKind && idx >= 0 ? lessons.slice(idx + 1).find((l) => !state.progress.has(l.id)) : null;
   state.player = runLesson(holder, {
-    lesson, characters: state.characters, region: region(), demo: !!demoKind || !signedIn(),
+    lesson, characters: state.characters, region: region(), randomAccent: !signedIn() && randomAccent, demo: !!demoKind || !signedIn(),
+    saveKey: signedIn() && !demoKind && state.profile ? `bmy.resume.${state.profile.id}.${lesson.id}` : null,
     stage: stageFor(state.profile ? state.profile.streak : 0).n,
     supportNudge: supportNudge(),
     onExit: (to) => { state.player = null; go(to === 'signup' ? '#/signup' : signedIn() ? '#/learn' : '#/'); },
@@ -351,6 +461,7 @@ async function lessonView(id, demoKind) {
 
 // ---------------------------------------------------------------- placement test
 async function placementView() {
+  await ensureAccent();
   frame(loading(), { bare: true });
   const qs = await api.placement();
   const byLevel = {};
@@ -359,7 +470,7 @@ async function placementView() {
   const holder = h('div.player-wrap');
   put(app, holder);
   state.player = runPlacement(holder, {
-    byLevel, characters: state.characters, region: region(),
+    byLevel, characters: state.characters, region: region(), randomAccent: !signedIn() && randomAccent,
     onExit: () => { state.player = null; go(signedIn() ? '#/learn' : '#/'); },
     onDone: async (level) => {
       state.player = null;
@@ -375,24 +486,102 @@ async function placementView() {
   });
 }
 
+// ---------------------------------------------------------------- sounds & tones chart
+/** Every letter and tone with an example word; tap one to hear Lan say it in your accent. */
+async function soundsView() {
+  frame(loading(), { bare: !signedIn() });
+  let chart = null;
+  try { chart = await (await fetch('sounds.json', { cache: 'no-cache' })).json(); } catch { /* shown below */ }
+  if (!chart) { frame(h('p.error', b('error')), { bare: !signedIn() }); return; }
+  const r = region();
+  const pick = (v) => (v && typeof v === 'object' ? v[r] || v.north : v);
+  const card = (it, big) => {
+    const btn = h('button.sound-card' + (big ? '.big' : ''), { type: 'button', onclick: async () => {
+      const url = await clipUrl(voiceFor(state.characters, 'lan', r), it.word);
+      if (url) play(url, btn);
+    } },
+      h('span.sound-sign', { lang: 'vi' }, it.sign),
+      it.name_vi ? h('span.sound-name', it.name_vi) : null,
+      h('span.sound-word', { lang: 'vi' }, '🔊 ', it.word), h('span.sound-en', it.en),
+      h('span.sound-hint', bie(pick(it.hint_en), pick(it.hint_vi))));
+    return btn;
+  };
+  frame([
+    h('h1', '🔤 ', bie('Sounds & tones', 'Bảng chữ cái & thanh điệu')),
+    h('p.lead', bie('Tap any card to hear Lan say the example word in your accent. Come back whenever a sound feels tricky. 💛',
+      'Bấm vào thẻ bất kỳ để nghe Lan đọc từ ví dụ bằng giọng miền của bạn. Lúc nào thấy âm nào khó thì quay lại đây nha. 💛')),
+    accentNow(r),
+    h('h2', bie('The six tones', 'Sáu thanh điệu')), h('div.sound-grid.tones', chart.tones.map((x) => card(x, true))),
+    h('h2', bie('Vowels', 'Nguyên âm')), h('div.sound-grid', chart.vowels.map((x) => card(x))),
+    h('h2', bie('Consonants', 'Phụ âm')), h('div.sound-grid', chart.consonants.map((x) => card(x))),
+    signedIn() ? null : h('p.center', h('a.btn.secondary', { href: '#/demo/beginner' }, '🌱 ', bie('Try the first Starter lesson', 'Học thử bài Làm quen đầu tiên'))),
+  ], { bare: !signedIn() });
+}
+function accentNow(r) {
+  return h('p.muted', '🗣️ ', bie(`Accent: ${{ north: 'Northern', central: 'Central', south: 'Southern' }[r]} (${t(r + '_city')})`, `Giọng: miền ${{ north: 'Bắc', central: 'Trung', south: 'Nam' }[r]} (${t(r + '_city')})`),
+    signedIn() ? h('span', ' · ', h('a', { href: '#/profile' }, bie('change in Settings', 'đổi trong Cài đặt'))) : null);
+}
+
 // ---------------------------------------------------------------- culture
+// Real photos for culture stamps live in img/stamps/<slug>.webp. List a slug here once its photo is added,
+// so the page never asks for a picture that isn't there yet (until then the stamp shows its emoji).
+const STAMP_PHOTOS = new Set([]);
+const stampSlug = (place) => String(place || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const stampPhoto = (c) => (STAMP_PHOTOS.has(stampSlug(c.stamp)) ? `img/stamps/${stampSlug(c.stamp)}.webp` : null);
+
 async function cultureView() {
   frame(loading());
   const [cards] = await Promise.all([api.cultureCards(), loadCourse(), loadLearner()]);
   const lessons = allLessons();
   const byLesson = new Map(lessons.map((l) => [l.id, l]));
-  const sorted = cards.filter((c) => byLesson.has(c.lesson_id)).sort((a, c2) => lessons.indexOf(byLesson.get(a.lesson_id)) - lessons.indexOf(byLesson.get(c2.lesson_id)));
+  // Cards come in a mixed order that stays the same for each learner, so every stamp is a little surprise.
+  const seed = (state.profile && state.profile.id) || 'guest';
+  const mix = (id) => { let x = 2166136261; for (const ch of seed + id) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; };
+  let mixed = cards.filter((c) => byLesson.has(c.lesson_id)).sort((a, c2) => mix(a.id || a.lesson_id) - mix(c2.id || c2.lesson_id));
   const unlocked = (c) => state.progress.has(c.lesson_id);
+  const LV = LEVELS;
+  const myLevel = (state.profile && state.profile.level) || 'A0';
+  const mine = Math.max(0, LV.indexOf(myLevel));
+  const levelOf = (c) => byLesson.get(c.lesson_id).unit.level || String(byLesson.get(c.lesson_id).code || '').slice(0, 2);
+  const fit = (c) => { const d = LV.indexOf(levelOf(c)) - mine; return d <= 0 ? 'fit' : d === 1 ? 'stretch' : 'later'; };
+  const FIT = {
+    fit: ['✅', 'A good fit for you', 'Rất hợp với bạn'],
+    stretch: ['🌶️', 'A little more challenging', 'Thử thách hơn một chút'],
+    later: ['📚', 'Learn a few more lessons first', 'Học thêm vài bài trước nhé'],
+  };
+  // Cards that suit the learner's level come first (still mixed within each group).
+  const rank = { fit: 0, stretch: 1, later: 2 };
+  mixed = mixed.sort((a, c2) => rank[fit(a)] - rank[fit(c2)]);
+  const got = mixed.filter(unlocked).length;
+  const easyTop = LV[mine], stretchLv = LV[mine + 1], laterLv = LV.slice(mine + 2);
+  const guide = h('div.culture-guide',
+    h('p', '🧭 ', mine <= 1
+      ? bie(`You're at ${lvEn(myLevel)}, so ${lvEn(myLevel)} cards are a great fit for you right now.`, `Bạn đang ở cấp ${lvVi(myLevel)}, nên các thẻ ${lvVi(myLevel)} rất hợp với bạn lúc này.`)
+      : bie(`You're at ${myLevel}. Cards from Starter to ${easyTop} are a great fit for you right now.`, `Bạn đang ở cấp ${myLevel}. Các thẻ từ Làm quen đến ${easyTop} rất hợp với bạn lúc này.`)),
+    stretchLv ? h('p', '🌶️ ', bie(`${lvEn(stretchLv)} cards are a little more challenging, perfect when you feel like stretching a bit.`, `Thẻ ${lvVi(stretchLv)} sẽ thử thách hơn một chút, hợp lúc bạn muốn thử sức thêm.`)) : null,
+    laterLv.length ? h('p', '📚 ', bie(`${laterLv.join(', ')} cards open up more easily after a few more lessons, but you're welcome to peek and try them anytime.`, `Thẻ ${laterLv.join(', ')} sẽ dễ mở hơn khi bạn học thêm vài bài nữa, nhưng bạn cứ thoải mái học thử bất cứ lúc nào nhé.`)) : null);
   const passport = h('section.passport.card',
     h('h2', '🛂 ', bie('Culture passport', 'Hộ chiếu văn hoá')),
-    h('p.muted', bie('Every culture card adds a stamp.', 'Mỗi thẻ văn hoá đóng một con dấu.'), ` ${sorted.filter(unlocked).length}/${sorted.length}`),
-    h('div.stamps', sorted.filter((c) => c.stamp).map((c, i) => h('div.stamp' + (unlocked(c) ? '.got' : ''), { style: { '--tilt': `${((i * 37) % 13) - 6}deg` }, title: c.stamp },
-      h('span.stamp-emoji', unlocked(c) ? c.emoji : '·'), h('span.stamp-place', c.stamp)))));
-  frame([h('h1', '🏮 ', b('culture')), passport,
-    h('div.culture-grid', sorted.map((c) => unlocked(c)
-      ? h('article.culture-card', h('div.emoji', c.emoji), h('p.kicker', byLesson.get(c.lesson_id).code, c.stamp ? ' · 🛂 ' + c.stamp : ''), h('h2', trb(c, 'title')), h('p', trb(c, 'body')))
-      : h('article.culture-card.locked', h('div.emoji', '🔒'), h('p.kicker', byLesson.get(c.lesson_id).code), h('h2', trb(c, 'title')), h('p.muted', b('culture_locked')),
-        h('a.btn.small.ghost', { href: `#/lesson/${c.lesson_id}` }, b('start')))))]);
+    h('p.muted', bie('Every lesson hides a culture card and a stamp from somewhere in Vietnam. Which one will you get? Finish a lesson to find out! 🎁',
+      'Mỗi bài học đều giấu một thẻ văn hoá và một con dấu của một nơi nào đó ở Việt Nam. Bạn sẽ nhận được con dấu nào nhỉ? Học xong bài là biết liền! 🎁'), ` ${got}/${mixed.length}`),
+    got ? h('div.stamps', mixed.filter((c) => c.stamp && unlocked(c)).map((c, i) =>
+      h('div.stamp.got' + (stampPhoto(c) ? '.photo' : ''), { style: { '--tilt': `${((i * 37) % 13) - 6}deg` }, title: c.stamp },
+        stampPhoto(c) ? h('img.stamp-img', { src: stampPhoto(c), alt: c.stamp, loading: 'lazy' }) : h('span.stamp-emoji', c.emoji), h('span.stamp-place', c.stamp)))) : null,
+    h('p.stamps-left', '🎁 ', bie(`${mixed.length - got} stamps are still hidden, waiting for you.`, `Còn ${mixed.length - got} con dấu đang trốn, chờ bạn tìm ra đó.`)));
+  frame([h('h1', '🏮 ', b('culture')), passport, guide,
+    h('div.culture-grid', mixed.map((c) => {
+      const l = byLesson.get(c.lesson_id);
+      if (unlocked(c)) return h('article.culture-card', stampPhoto(c) ? h('img.card-photo', { src: stampPhoto(c), alt: c.stamp, loading: 'lazy' }) : h('div.emoji', c.emoji), h('p.kicker', l.code, c.stamp ? ' · 🛂 ' + c.stamp : ''), h('h2', trb(c, 'title')), h('p', trb(c, 'body')));
+      const [icon, en, vi] = FIT[fit(c)];
+      return h('article.culture-card.locked.mystery.' + fit(c),
+        h('div.emoji', '🎁'),
+        h('p.kicker', lvName(levelOf(c)), ' · ', trb(l, 'title')),
+        h('h2', bie('A mystery card', 'Một thẻ bí ẩn')),
+        h('p.fit-tag', icon, ' ', bie(en, vi)),
+        h('p.muted', b('culture_locked')),
+        h('a.btn.small.ghost', { href: `#/lesson/${c.lesson_id}` }, b('start')));
+    }))]);
 }
 
 // ---------------------------------------------------------------- accent game
@@ -540,32 +729,32 @@ async function supportView() {
   const nextTier = tiers.find((tt) => tt.threshold > mine);
   const url = paypalUrl();
   const email = state.session && loginName(state.session.user.email);
-  const remember = h('div.remember', '📝 ', bie('Optional: add your Bánh Mì Yap email or username to the PayPal note if you\'d like me to add a little thank-you surprise to your account.',
-    'Không bắt buộc: ghi email hoặc tên đăng nhập tài khoản Bánh Mì Yap vào lời nhắn PayPal nếu bạn muốn mình gửi thêm quà cảm ơn nho nhỏ vào tài khoản nhé.'), email ? h('code', email) : null);
+  const remember = h('div.remember', '📝 ', bie('If you like, add your Bánh Mì Yap email or username to the PayPal note, so I know whose account to send a little thank-you to. 💛',
+    'Nếu bạn muốn, ghi email hoặc tên đăng nhập Bánh Mì Yap vào lời nhắn PayPal, để mình biết gửi chút quà cảm ơn vào tài khoản của ai nhé. 💛'), email ? h('code', email) : null);
   frame(h('div.support',
     h('section.support-hero.card',
       h('div.support-art', banhMiPic(4, 280, Math.max(1, Math.min(3, mine || 2)), 4)),
       h('div',
         h('h1', bie('Gift me a bánh mì 🥖', 'Tặng mình một ổ bánh mì 🥖')),
-        h('p.lead', bie('I make Bánh Mì Yap all by myself, and I want it to be free for everyone. If it helped you, you can send me a little gift — like treating a friend to a bánh mì. It would truly make my day! 💛',
-          'Mình tự làm Bánh Mì Yap một mình, và mình muốn app miễn phí cho mọi người. Nếu app giúp được bạn, bạn có thể gửi mình một món quà nhỏ — như mời bạn bè một ổ bánh mì vậy. Mình sẽ vui lắm luôn đó! 💛')),
+        h('p.lead', bie('I make Bánh Mì Yap all by myself, because I want everyone to be able to learn Vietnamese for free. If a lesson ever made you smile, or helped you say something new, you can send me a little bánh mì as a gift. Each one warms my heart and gives me the energy to bake more lessons for you. 💛',
+          'Mình tự tay làm Bánh Mì Yap một mình, vì mình muốn ai cũng được học tiếng Việt miễn phí. Nếu có bài học nào làm bạn mỉm cười, hay giúp bạn nói được một câu mới, bạn có thể gửi tặng mình một ổ bánh mì nhỏ. Mỗi ổ bánh mì đều sưởi ấm lòng mình và tiếp thêm sức để mình nướng thêm bài học mới cho bạn. 💛')),
         url ? h('a.btn.big.paypal', { href: url, target: '_blank', rel: 'noopener' }, '💛 ', bie('Send a gift via PayPal', 'Gửi quà qua PayPal'))
           : h('p.notice', bie('The PayPal link is coming soon.', 'Link PayPal sắp có.')),
-        h('p.hint', bie('Any amount is lovely — even the price of one bánh mì.', 'Bao nhiêu cũng quý — chỉ bằng giá một ổ bánh mì là tuyệt rồi.')),
+        h('p.hint', bie('Thank you for loving bánh mì — and Vietnamese — with me. 🥖', 'Cảm ơn bạn đã yêu bánh mì — và tiếng Việt — cùng mình. 🥖')),
         remember)),
     h('section.card.gift-terms',
       h('h2', '💛 ', bie('A gift, not a purchase', 'Là quà tặng, không phải mua bán')),
       h('ul.gift-points',
-        h('li', bie('This is a voluntary gift to me, Haley — a person, not a company or a charity.', 'Đây là quà tặng tự nguyện cho mình — Haley, một cá nhân, không phải công ty hay tổ chức từ thiện.')),
-        h('li', h('strong', bie('It is not a payment.', 'Đây không phải là khoản thanh toán.')), ' ',
-          bie('It doesn\'t buy any lesson, feature or service. Everything you need to learn on Bánh Mì Yap is free for everyone, whether you send a gift or not.',
-            'Món quà không mua bài học, tính năng hay dịch vụ nào cả. Mọi thứ để học trên Bánh Mì Yap đều miễn phí cho tất cả mọi người, dù bạn có tặng hay không.')),
-        h('li', bie('Please only send a gift if you really want to, and only an amount you\'re comfortable with. It isn\'t tax-deductible.', 'Bạn chỉ tặng khi thật sự muốn, với số tiền bạn thấy thoải mái nhé. Món quà này không được khấu trừ thuế.')),
+        h('li', bie('It\'s a voluntary gift, from you to me, Haley — one person, not a company or a charity.', 'Đây là món quà tự nguyện bạn gửi đến mình — Haley, một cá nhân, không phải công ty hay tổ chức từ thiện.')),
+        h('li', h('strong', bie('It\'s not a payment.', 'Đây không phải là khoản thanh toán.')), ' ',
+          bie('A gift doesn\'t buy any lesson, feature or service — everything you need to learn on Bánh Mì Yap is free for everyone, whether you send one or not.',
+            'Món quà không mua bài học, tính năng hay dịch vụ nào cả — mọi thứ để học trên Bánh Mì Yap đều miễn phí cho tất cả mọi người, dù bạn có tặng hay không.')),
+        h('li', bie('Only send a gift if you truly want to, and only what feels comfortable for you. Gifts aren\'t tax-deductible.', 'Bạn chỉ tặng khi thật sự muốn, và chỉ với số tiền bạn thấy thoải mái thôi nhé. Món quà này không được khấu trừ thuế.')),
         h('li', bie('In the PayPal note, you can write “Gift for Bánh Mì Yap”.', 'Trong lời nhắn PayPal, bạn có thể ghi “Quà tặng Bánh Mì Yap”.')))),
     h('section.card',
-      h('h2', '🎁 ', bie('Little thank-you surprises (just for fun)', 'Vài món quà cảm ơn nho nhỏ (cho vui thôi)')),
-      h('p.muted', bie('These are extras I add by hand to say thank you — they\'re just for fun, not something you buy, and I may change them over time.',
-        'Đây là những món mình tự tay thêm vào để nói lời cảm ơn — chỉ cho vui thôi, không phải thứ bạn mua, và mình có thể thay đổi theo thời gian.')),
+      h('h2', '🎁 ', bie('My little thank-yous to you (just for fun)', 'Quà cảm ơn nho nhỏ mình gửi bạn (cho vui thôi)')),
+      h('p.muted', bie('These are little extras I add by hand to say thank you — just for fun, not something you buy. Bánh Mì Yap is still growing, so these surprises may change along the way too, hopefully into something even sweeter. 🌱',
+        'Đây là những món nho nhỏ mình tự tay thêm vào để nói lời cảm ơn — chỉ cho vui thôi, không phải thứ bạn mua. Bánh Mì Yap vẫn đang lớn lên từng ngày, nên những bất ngờ nhỏ này cũng có thể thay đổi theo, mong là ngày càng dễ thương hơn nữa. 🌱')),
       h('ul.perks',
         h('li', '🏅 ', bie('Thank-you badges that level up with each gift:', 'Huy hiệu cảm ơn, lên cấp theo mỗi lần bạn tặng:'),
           h('div.tier-row', tiers.map((tt) => h('div.badge' + (mine >= tt.threshold ? '.earned' : ''), h('span.emoji', tt.emoji), trb(tt, 'name'), h('small', `×${tt.threshold}`))))),
@@ -576,16 +765,16 @@ async function supportView() {
         h('li', SUPPORTER_AVATARS.join(' '), ' ', bie('A few special avatars.', 'Vài avatar đặc biệt.'))),
       signedIn() ? h('p.notice.good', bie(`You've gifted ${mine} bánh mì so far.`, `Bạn đã tặng ${mine} ổ bánh mì.`), nextTier ? h('span', ' ', bie(`Next up: ${nextTier.emoji} ${nextTier.name_en} at ${nextTier.threshold} gifts.`, `Tiếp theo: ${nextTier.emoji} ${nextTier.name_vi} ở mốc ${nextTier.threshold}.`)) : ' 🏆') : null),
     h('section.card',
-      h('h2', '📝 ', bie('If you\'d like a thank-you surprise', 'Nếu bạn muốn nhận quà cảm ơn')),
+      h('h2', '🥖 ', bie('How to send me a bánh mì', 'Cách tặng mình một ổ bánh mì')),
       h('ol.steps',
-        h('li', bie('Tap the PayPal button and send any amount you like — it would make my day! 💛', 'Bấm nút PayPal và gửi bao nhiêu cũng được — mình sẽ vui cả ngày luôn đó! 💛')),
+        h('li', bie('Tap the PayPal button and send your little gift — it would make my day! 💛', 'Bấm nút PayPal và gửi món quà nhỏ của bạn — mình sẽ vui cả ngày luôn đó! 💛')),
         h('li', h('strong', bie('Add your Bánh Mì Yap email or username to the PayPal note', 'Ghi email hoặc tên đăng nhập tài khoản Bánh Mì Yap vào lời nhắn PayPal')), email ? h('code', email) : null,
           h('span.muted', ' — ', bie('optional; it just tells me which account to thank.', 'không bắt buộc; chỉ để mình biết gửi lời cảm ơn cho tài khoản nào.'))),
-        h('li', bie('That\'s me, Haley! I check every gift myself and add the thank-you surprises by hand when I can, usually within a few days. 💛', 'Chính mình — Haley — sẽ tự kiểm tra từng món quà và tự tay thêm quà cảm ơn khi có thể, thường trong vài ngày. 💛')))),
+        h('li', bie('Then it\'s my turn! I, Haley, read every gift and every note myself, and each one makes me so, so happy. When I can, I\'ll add your special thank-you surprises (a badge, a rare topping and more) to your Bánh Mì Yap account, usually within a few days. They\'re little extras inside the website, not money back. Thank you for brightening my day! 💛', 'Tới lượt mình nè! Mình — Haley — sẽ tự tay đọc từng món quà và từng lời nhắn của bạn, và mình sẽ vui lắm lắm đó. Khi có thể, mình sẽ tặng mấy món quà cảm ơn đặc biệt (huy hiệu, nhân bánh mì hiếm…) vào tài khoản Bánh Mì Yap của bạn, thường trong vài ngày. Đây là những món nho nhỏ trong website, không phải tiền gửi lại đâu nha. Cảm ơn bạn đã làm ngày của mình thêm rạng rỡ! 💛')))),
     h('section.card',
       h('h2', '🧱 ', bie('Thank-you wall', 'Bức tường cảm ơn')),
       wall.length ? h('div.wall', wall.map((w) => h('div.wall-item', h('span.avatar', w.avatar), h('span', w.display_name), h('span.count', '🥖×' + w.supporter_count))))
-        : h('p.muted', bie('Be the first name on the wall!', 'Hãy là cái tên đầu tiên trên tường!')))), { bare: !signedIn() });
+        : h('p.muted', bie('The wall is waiting for its very first name. 💛', 'Bức tường đang chờ cái tên đầu tiên đó. 💛')))), { bare: !signedIn() });
 }
 
 // ---------------------------------------------------------------- share your bánh mì
@@ -704,10 +893,10 @@ function mailboxView(kind0, about) {
   let kind = MAIL_KINDS.some((k) => k[0] === kind0) ? kind0 : 'idea';
   const page = about || state.lastPage || '';
   const err = h('p.error', { role: 'alert' });
-  const msg = h('textarea#mail-message', { rows: 6, maxLength: 2000, required: true, placeholder: vi() ? 'Viết gì cũng được — bằng tiếng Anh hay tiếng Việt đều được nhé.' : 'Write anything — English or Vietnamese, both are fine.' });
+  const msg = h('textarea#mail-message', { rows: 6, maxLength: 2000, required: true, placeholder: vi() ? 'Bạn muốn kể gì cũng được nè, tiếng Anh hay tiếng Việt đều được, viết sao cho thoải mái nhất. Mình rất mong được đọc thư của bạn! 💛' : 'Tell me anything you like, in English or Vietnamese, whichever feels easier. I\'d love to hear from you! 💛' });
   const count = h('span.mail-count', '0 / 2000');
   msg.addEventListener('input', () => { count.textContent = `${msg.value.length} / 2000`; });
-  const contact = h('input#mail-contact', { type: 'email', autocomplete: 'email', maxLength: 200, placeholder: 'you@example.com' });
+  const contact = h('input#mail-contact', { type: 'text', autocomplete: 'email', maxLength: 200, placeholder: vi() ? 'Email, Zalo hay Facebook của bạn…' : 'Your email, Zalo or Facebook…' });
   const chips = h('div.mail-kinds', { role: 'radiogroup', 'aria-label': 'What is it about? / Về chuyện gì?' }, MAIL_KINDS.map(([k, icon, en, v]) => {
     const btn = h('button.mail-kind' + (k === kind ? '.selected' : ''), { type: 'button', role: 'radio', 'aria-checked': String(k === kind), onclick: () => {
       kind = k;
@@ -721,7 +910,7 @@ function mailboxView(kind0, about) {
   const form = h('form.mail-form.card', { onsubmit: async (e) => {
     e.preventDefault();
     clear(err);
-    if (msg.value.trim().length < 2) { put(err, bie('Please write a little more.', 'Bạn viết thêm chút nữa nhé.')); msg.focus(); return; }
+    if (msg.value.trim().length < 2) { put(err, bie('Could you write a few more words? I\'d love to understand what you mean.', 'Bạn viết thêm vài chữ nữa nhé, để mình hiểu ý bạn hơn.')); msg.focus(); return; }
     busy(send, true);
     try {
       await api.sendMail(kind, msg.value, contact.value.trim(), page, getLang());
@@ -732,9 +921,9 @@ function mailboxView(kind0, about) {
   h('h2', bie('What is it about?', 'Bạn muốn nhắn về chuyện gì?')),
   chips,
   h('label.field', { for: 'mail-message' }, h('span', bie('Your note', 'Lời nhắn của bạn')), msg, count),
-  h('label.field', { for: 'mail-contact' }, h('span', bie('Want a reply? Leave your email (optional)', 'Muốn mình trả lời? Để lại email (không bắt buộc)')), contact,
-    h('small.hint', signedIn() ? bie('You\'re signed in, so I\'ll also see your account name with your note.', 'Bạn đang đăng nhập nên mình sẽ thấy tên tài khoản của bạn kèm lời nhắn.')
-      : bie('No account needed. Leave this blank to stay anonymous.', 'Không cần tài khoản. Để trống nếu bạn muốn giấu tên.'))),
+  h('label.field', { for: 'mail-contact' }, h('span', bie('Want me to write back? (optional)', 'Muốn mình trả lời không? (không bắt buộc)')), contact,
+    h('small.hint', signedIn() ? bie('Leave your email or another way to reach you, and I\'ll write back. Since you\'re signed in, I\'ll also see your account name next to your note.', 'Để lại email hoặc cách liên lạc khác, mình sẽ trả lời bạn nhé. Vì bạn đang đăng nhập nên mình cũng sẽ thấy tên tài khoản của bạn bên cạnh lời nhắn.')
+      : bie('Leave your email or another way to reach you, and I\'ll write back. You don\'t need an account, and you can leave this blank if you\'d rather stay anonymous.', 'Để lại email hoặc cách liên lạc khác, mình sẽ trả lời bạn nhé. Không cần tài khoản đâu, và nếu muốn giấu tên thì bạn cứ để trống ô này.'))),
   err, send);
   put(box, form);
   frame(h('div.mailbox',
@@ -758,6 +947,57 @@ function mailThanks() {
       h('a.btn', { href: signedIn() ? '#/learn' : '#/' }, bie('Back to learning', 'Quay lại học'))));
 }
 
+// ---------------------------------------------------------------- password
+/** Change your password. Right after an admin reset (must_change_password) it is required and skips the current password. */
+async function passwordView() {
+  frame(loading());
+  const forced = !!(state.profile && state.profile.must_change_password);
+  if (!(await api.hasPassword().catch(() => false))) {
+    return frame(h('section.card.password-card',
+      h('h1', '🔑 ', bie('Password', 'Mật khẩu')),
+      h('p', bie('You sign in with Google, so there\'s no Bánh Mì Yap password to change.', 'Bạn đăng nhập bằng Google nên không có mật khẩu Bánh Mì Yap nào để đổi.')),
+      h('a.btn.ghost', { href: '#/profile' }, bie('Back to your profile', 'Quay lại hồ sơ'))));
+  }
+  const err = h('p.error', { role: 'alert' });
+  const cur = forced ? null : passwordField({ autocomplete: 'current-password' });
+  const pw = passwordField({ autocomplete: 'new-password' });
+  const pw2 = passwordField({ autocomplete: 'new-password' });
+  const submit = h('button.btn.big.full', { type: 'submit' }, '🔒 ', bie('Save new password', 'Lưu mật khẩu mới'));
+  const fail = (msg, el) => { put(clear(err), msg); if (el) el.focus(); };
+  const form = h('form.auth-form', { onsubmit: async (e) => {
+    e.preventDefault();
+    clear(err);
+    if (cur && !cur.input.value) return fail(bie('Please type your current password first.', 'Bạn nhập mật khẩu hiện tại trước nhé.'), cur.input);
+    if (pw.input.value.length < 8) return fail(bie('Please use at least 8 characters.', 'Mật khẩu cần ít nhất 8 ký tự.'), pw.input);
+    if (pw.input.value !== pw2.input.value) return fail(bie('The two passwords don\'t match yet. Could you type them again?', 'Hai mật khẩu chưa giống nhau. Bạn nhập lại giúp mình nhé.'), pw2.input);
+    if (cur && cur.input.value === pw.input.value) return fail(bie('That\'s the same as your current password. Want to pick a new one?', 'Mật khẩu mới đang giống mật khẩu cũ. Bạn chọn mật khẩu khác nhé?'), pw.input);
+    [cur, pw, pw2].forEach((f) => f && f.hide());
+    busy(submit, true);
+    try {
+      await api.changePassword(cur ? cur.input.value : null, pw.input.value);
+      if (state.profile) state.profile.must_change_password = false;
+      toast(bie('Your new password is saved. 🔒', 'Đã lưu mật khẩu mới. 🔒'), 'ok');
+      go(forced ? '#/learn' : '#/profile');
+    } catch (ex) {
+      const code = ex && ex.code, msg = String((ex && ex.message) || '');
+      if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) fail(bie('Hmm, your current password doesn\'t match. Could you check it again?', 'Hmm, mật khẩu hiện tại chưa đúng. Bạn kiểm tra lại giúp mình nhé?'), cur && cur.input);
+      else if (code === 'same_password' || /should be different/i.test(msg)) fail(bie('That\'s the same as your current password. Want to pick a new one?', 'Mật khẩu mới đang giống mật khẩu cũ. Bạn chọn mật khẩu khác nhé?'), pw.input);
+      else fail(authError(ex, true));
+    } finally { busy(submit, false); }
+  } },
+  cur ? h('label', bie('Current password', 'Mật khẩu hiện tại'), cur.wrap) : null,
+  h('label', bie('New password', 'Mật khẩu mới'), pw.wrap),
+  h('label', bie('Repeat new password', 'Nhập lại mật khẩu mới'), pw2.wrap),
+  h('p.hint', bie('At least 8 characters.', 'Ít nhất 8 ký tự.')),
+  err, submit);
+  frame(h('section.card.password-card',
+    h('h1', '🔑 ', forced ? bie('Choose a new password', 'Chọn mật khẩu mới') : bie('Change your password', 'Đổi mật khẩu')),
+    forced ? h('p.notice', bie('You signed in with a temporary password. Please choose your own password to continue.', 'Bạn vừa đăng nhập bằng mật khẩu tạm. Bạn chọn mật khẩu của riêng mình để tiếp tục nhé.')) : null,
+    form,
+    forced ? h('p.switch', h('a', { href: '#/', onclick: async (e) => { e.preventDefault(); await api.signOut(); } }, bie('Sign out', 'Đăng xuất'))) : h('p.switch', h('a', { href: '#/profile' }, bie('Cancel', 'Huỷ')))));
+  (cur ? cur.input : pw.input).focus();
+}
+
 // ---------------------------------------------------------------- profile
 async function profileView() {
   if (!signedIn()) return go('#/login');
@@ -768,7 +1008,7 @@ async function profileView() {
   const form = {
     display_name: h('input', { type: 'text', value: p.display_name, maxLength: 40 }),
     region: h('select', REGIONS.map((r) => h('option', { value: r, selected: p.region === r }, `${t(r)} — ${t(r + '_city')}`))),
-    level: h('select', LEVELS.map((l) => h('option', { value: l, selected: p.level === l }, l))),
+    level: h('select', LEVELS.map((l) => h('option', { value: l, selected: p.level === l }, l === 'A0' ? 'Starter · Làm quen' : l))),
     ui_lang: h('select', h('option', { value: 'en', selected: p.ui_lang === 'en' }, 'English first / Tiếng Anh trước'), h('option', { value: 'vi', selected: p.ui_lang === 'vi' }, 'Vietnamese first / Tiếng Việt trước')),
     daily_goal: h('select', [[30, 1], [60, 2], [90, 3]].map(([g, n]) => h('option', { value: g, selected: p.daily_goal === g }, `${n} ${n > 1 ? 'lessons' : 'lesson'} / ${n} bài (${g} XP)`))),
     show_on_leaderboard: h('input', { type: 'checkbox', checked: p.show_on_leaderboard }),
@@ -785,6 +1025,10 @@ async function profileView() {
   const saveBtn = h('button.btn', { type: 'submit' }, b('save'));
   const earned = new Set(state.myBadges.map((bd) => bd.badge_id));
   const rare = Math.min(SUPPORTER_FILLINGS.length, p.supporter_count || 0);
+  const hasPw = await api.hasPassword().catch(() => false);
+  const pwCard = h('section.card', h('h2', '🔑 ', bie('Password', 'Mật khẩu')),
+    hasPw ? [h('p.muted', bie('Change the password you use to sign in.', 'Đổi mật khẩu bạn dùng để đăng nhập.')), h('a.btn.ghost', { href: '#/password' }, bie('Change password', 'Đổi mật khẩu'))]
+      : h('p.muted', bie('You sign in with Google, so there\'s no password to change here.', 'Bạn đăng nhập bằng Google nên không có mật khẩu để đổi ở đây.')));
   frame([
     h('section.profile-top.card',
       h('span.avatar.xl', p.avatar), h('div', h('h1', p.display_name, isSupporter ? h('span.flair', ' ✨') : null), h('p.muted', `${t('signed_in_as')} ${loginName(state.session.user.email)}`)),
@@ -796,17 +1040,18 @@ async function profileView() {
         h('div.mini-stat', h('span.v', '📗 ' + state.progress.size), h('span.l', b('lessons_done'))))),
     h('section.card.banhmi-card',
       h('h2', '🥖 ', bie('Your bánh mì', 'Ổ bánh mì của bạn')),
-      h('p.muted', bie('Every topic you finish adds a filling. Supporters get rare ones too.', 'Mỗi chủ đề học xong thêm một loại nhân. Người ủng hộ có thêm nhân hiếm.')),
+      h('p.muted', bie('Every topic you finish adds a new filling to your bánh mì. If you gift me a bánh mì, I add a rare one as a little thank-you. ✨', 'Mỗi chủ đề bạn học xong là ổ bánh mì có thêm một loại nhân mới. Ai tặng mình bánh mì thì mình gửi thêm nhân hiếm để cảm ơn nè. ✨')),
       h('div.bm-stage', h('span.bm-stage-ic', { 'aria-hidden': 'true' }, '🔥'), h('div', h('strong', bie(stageFor(p.streak).en, stageFor(p.streak).vi)), h('div.muted', stageLine(p.streak)))),
       h('p.bm-desc.big', bie(bmLine(done).en, bmLine(done).vi), rare ? h('span.bm-desc-rare', ' ', bie(BM_RARE_LINE.en, BM_RARE_LINE.vi)) : null),
       h('div.banhmi-wrap', banhMiPic(done, 280, rare, stageFor(p.streak).n),
         h('ul.fillings', [...FILLINGS.map((f, i) => h('li' + (i < done ? '.got' : ''), h('span.sw', { style: { background: f.color } }), fillingName(f))),
           ...SUPPORTER_FILLINGS.slice(0, rare).map((f) => h('li.got.rare', h('span.sw', { style: { background: f.color } }), '✨ ', fillingName(f)))])),
-      h('div.bm-rare-link', h('a', { href: '#/support' }, '💛 ', bie('Get rare fillings', 'Nhận nhân hiếm'))),
+      h('div.bm-rare-link', h('a', { href: '#/support' }, '💛 ', bie('See the rare fillings', 'Xem nhân hiếm'))),
       shareCard(p, done, rare, stageFor(p.streak))),
     h('section.card', h('h2', '🏅 ', b('badges')), h('div.badge-grid', state.allBadges.map((bd) =>
       h('div.badge' + (earned.has(bd.id) ? '.earned' : ''), { title: tr(bd, 'description') }, h('span.emoji', bd.emoji), trb(bd, 'name'), h('small', tr(bd, 'description')))))),
     h('section.card', h('h2', '🧭 ', b('placement')), h('p.muted', b('placement_intro')), h('a.btn.ghost', { href: '#/placement' }, b('start'))),
+    pwCard,
     h('form.card.settings-form', { onsubmit: async (e) => {
       e.preventDefault();
       busy(saveBtn, true);
@@ -824,12 +1069,12 @@ async function profileView() {
     h('h2', '⚙️ ', bie('Settings', 'Cài đặt')),
     h('label', b('avatar'), avatars),
     h('label', b('name'), form.display_name),
-    h('label', b('accent'), form.region),
+    h('label', b('accent'), form.region, h('small.hint', bie('Every lesson speaks this accent and uses its everyday words.', 'Cả bài học sẽ nói đúng giọng và dùng đúng từ của miền này.'))),
     h('label', b('level'), form.level),
     h('label', b('ui_lang'), form.ui_lang),
     h('label', b('goal_min'), form.daily_goal),
     h('label.check', form.show_on_leaderboard, b('show_lb')),
-    h('label.check', form.show_on_wall, bie('Show me on the thank-you wall', 'Hiện tên tôi trên bức tường cảm ơn')),
+    h('label.check', form.show_on_wall, bie('Show me on the thank-you wall', 'Cho tên bạn hiện trên bức tường cảm ơn')),
     saveBtn),
     h('section.card.danger-zone',
       h('button.btn.ghost', { onclick: async () => { await api.signOut(); } }, b('sign_out')),
@@ -849,10 +1094,13 @@ async function route() {
   if (parts[0] !== 'mailbox') state.lastPage = location.hash || '#/';
   try {
     if (state.profile && state.profile.banned && !['profile', 'about', 'support'].includes(parts[0])) { frame(h('p.notice', b('blocked'))); return; }
+    // After an admin sets a temporary password, choosing a new one comes first.
+    if (state.profile && state.profile.must_change_password && !['password', 'about', 'privacy'].includes(parts[0])) return go('#/password');
     switch (parts[0]) {
       case '': return homeView();
       case 'demo': return lessonView(null, parts[1] === 'advanced' ? 'advanced' : 'beginner');
       case 'placement': return placementView();
+      case 'sounds': return soundsView();
       case 'login': return authView('login');
       case 'signup': return authView('signup');
       case 'learn': return learnView();
@@ -861,6 +1109,7 @@ async function route() {
       case 'game': return accentGameView();
       case 'leaderboard': return signedIn() ? leaderboardView() : go('#/login');
       case 'profile': return profileView();
+      case 'password': return signedIn() ? passwordView() : go('#/login');
       case 'about': return aboutView();
       case 'support': return supportView();
       case 'mailbox': return mailboxView(parts[1], parts[2] ? decodeURIComponent(parts[2]) : '');

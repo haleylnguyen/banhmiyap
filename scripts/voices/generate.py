@@ -173,6 +173,51 @@ def load_source():
     return course["characters"], rows, False, False
 
 
+# Lines outside the lessons that still need a voice: the landing page's welcome in each region's own words
+# (keep in step with WELCOME in public/js/app.js). Lan reads them.
+LANDING_LINES = [("speak", {"speaker": "lan", "vi": {
+    "north": "Chào bạn nhé! Vui quá vì bạn đã ghé tiệm bánh mì của mình. Mời bạn xem thực đơn hôm nay nhé!",
+    "central": "Chào bạn nghe! Mừng chi lạ khi bạn ghé tiệm bánh mì của mình. Mời bạn coi thực đơn bữa ni nghe!",
+    "south": "Chào bạn nha! Vui dữ lắm khi bạn ghé tiệm bánh mì của mình. Mời bạn coi thực đơn bữa nay nha!",
+}})]
+
+
+# A short silence before every clip, so speakers and headphones that wake up late do not swallow the first sound.
+LEAD_MS = 250
+
+
+def pad_old_clips():
+    """Clips recorded before LEAD_MS existed start right away: give them the same lead-in once (the manifest remembers)."""
+    try:
+        done = json.loads(MANIFEST.read_text(encoding="utf-8")).get("lead_ms") == LEAD_MS
+    except (OSError, ValueError):
+        done = False
+    old = sorted(AUDIO.glob("*.mp3"))
+    if done or not old:
+        return
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg is needed to make MP3 files.")
+    print(f"Adding a {LEAD_MS} ms lead-in to {len(old)} older clips…", flush=True)
+    for i, p in enumerate(old, 1):
+        tmp = p.with_suffix(".tmp.mp3")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(p), "-af", f"adelay={LEAD_MS}:all=1",
+                        "-ac", "1", "-ar", "24000", "-b:a", "48k", str(tmp)], check=True)
+        tmp.replace(p)
+        if i % 500 == 0:
+            print(f"  … {i} clips", flush=True)
+    keys = sorted(p.stem for p in AUDIO.glob("*.mp3"))
+    MANIFEST.write_text(json.dumps({"v": 2, "lead_ms": LEAD_MS, "keys": keys}, separators=(",", ":")), encoding="utf-8")
+
+
+def sound_chart_lines():
+    """The example words of the sounds & tones chart (public/sounds.json), read by Lan in each region's voice."""
+    try:
+        chart = json.loads((ROOT / "public" / "sounds.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [("speak", {"speaker": "lan", "vi": item["word"]}) for group in chart.values() for item in group]
+
+
 def needed_clips(chars, rows):
     by_key = {c["key"]: c for c in chars}
     first = chars[0] if chars else None
@@ -198,7 +243,7 @@ def main():
     args = ap.parse_args()
 
     chars, rows, from_db, sees_drafts = load_source()
-    need = needed_clips(chars, rows)
+    need = needed_clips(chars, rows + LANDING_LINES + sound_chart_lines())
     AUDIO.mkdir(parents=True, exist_ok=True)
     have = {p.stem for p in AUDIO.glob("*.mp3")}
     missing = [(k, v) for k, v in need.items() if k not in have]
@@ -208,6 +253,8 @@ def main():
             f.write(f"missing={len(missing)}\n")
     if args.plan:
         return
+
+    pad_old_clips()
 
     made = 0
     if missing:
@@ -226,8 +273,8 @@ def main():
             try:
                 audio = tts.infer(text, voice=voice)
                 tts.save(audio, str(wav))
-                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-ac", "1", "-ar", "24000", "-b:a", "48k",
-                                str(AUDIO / f"{key}.mp3")], check=True)
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-af", f"adelay={LEAD_MS}:all=1",
+                                "-ac", "1", "-ar", "24000", "-b:a", "48k", str(AUDIO / f"{key}.mp3")], check=True)
                 made += 1
                 if made % 25 == 0:
                     print(f"  … {made} clips recorded")
@@ -246,7 +293,7 @@ def main():
         print(f"Removed {removed} clips that are no longer used.")
 
     keys = sorted(p.stem for p in AUDIO.glob("*.mp3"))
-    MANIFEST.write_text(json.dumps({"v": 1, "keys": keys}, separators=(",", ":")), encoding="utf-8")
+    MANIFEST.write_text(json.dumps({"v": 2, "lead_ms": LEAD_MS, "keys": keys}, separators=(",", ":")), encoding="utf-8")
     print(f"Manifest: {len(keys)} clips.")
 
 

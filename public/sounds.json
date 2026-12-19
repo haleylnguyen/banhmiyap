@@ -1,0 +1,373 @@
+{
+ "tones": [
+  {
+   "sign": "—",
+   "name_vi": "thanh ngang",
+   "word": "ma",
+   "en": "ghost",
+   "hint_en": "Level: keep your voice steady.",
+   "hint_vi": "Đều giọng, không lên không xuống."
+  },
+  {
+   "sign": "◌́",
+   "name_vi": "dấu sắc",
+   "word": "má",
+   "en": "mom (South)",
+   "hint_en": "Rising, like asking 'huh?'.",
+   "hint_vi": "Đi lên, như khi hỏi 'hả?'."
+  },
+  {
+   "sign": "◌̀",
+   "name_vi": "dấu huyền",
+   "word": "mà",
+   "en": "but",
+   "hint_en": "Falling gently.",
+   "hint_vi": "Hạ xuống nhẹ nhàng."
+  },
+  {
+   "sign": "◌̉",
+   "name_vi": "dấu hỏi",
+   "word": "mả",
+   "en": "grave",
+   "hint_en": {
+    "north": "Dips down, then back up.",
+    "central": "Dips, then up. In Central Vietnam it sounds like ngã.",
+    "south": "Dips, then up. In the South it sounds like ngã."
+   },
+   "hint_vi": {
+    "north": "Xuống rồi vòng lên.",
+    "central": "Xuống rồi lên. Ở miền Trung đọc giống dấu ngã.",
+    "south": "Xuống rồi lên. Ở miền Nam đọc giống dấu ngã."
+   }
+  },
+  {
+   "sign": "◌̃",
+   "name_vi": "dấu ngã",
+   "word": "mã",
+   "en": "horse (old word)",
+   "hint_en": {
+    "north": "Rising with a little catch.",
+    "central": "In Central Vietnam it sounds like hỏi.",
+    "south": "In the South it sounds like hỏi."
+   },
+   "hint_vi": {
+    "north": "Đi lên, hơi ngắt ở giữa.",
+    "central": "Ở miền Trung đọc giống dấu hỏi.",
+    "south": "Ở miền Nam đọc giống dấu hỏi."
+   }
+  },
+  {
+   "sign": "◌̣",
+   "name_vi": "dấu nặng",
+   "word": "mạ",
+   "en": "rice seedling",
+   "hint_en": "Short, low, cut off.",
+   "hint_vi": "Ngắn, thấp, dứt khoát."
+  }
+ ],
+ "vowels": [
+  {
+   "sign": "a",
+   "word": "ba",
+   "en": "three",
+   "hint_en": "Open 'ah' as in 'father'.",
+   "hint_vi": "'a' mở như trong 'father'."
+  },
+  {
+   "sign": "ă",
+   "word": "ăn",
+   "en": "to eat",
+   "hint_en": "A quick, short 'ah'.",
+   "hint_vi": "'a' ngắn, nhanh."
+  },
+  {
+   "sign": "â",
+   "word": "ấm",
+   "en": "warm",
+   "hint_en": "Short 'uh' as in 'but'.",
+   "hint_vi": "'ớ' ngắn như 'u' trong 'but'."
+  },
+  {
+   "sign": "e",
+   "word": "em",
+   "en": "younger sibling",
+   "hint_en": "Open, as in 'bed'.",
+   "hint_vi": "Mở như trong 'bed'."
+  },
+  {
+   "sign": "ê",
+   "word": "đêm",
+   "en": "night",
+   "hint_en": "Closed, like 'e' in 'hey', no 'y' glide.",
+   "hint_vi": "Khép, như 'e' trong 'hey', không trượt 'y'."
+  },
+  {
+   "sign": "i · y",
+   "word": "đi · ly",
+   "en": "to go · glass",
+   "hint_en": "'ee' as in 'see'.",
+   "hint_vi": "Như 'ee' trong 'see'."
+  },
+  {
+   "sign": "o",
+   "word": "cho",
+   "en": "to give",
+   "hint_en": "Open, like 'aw' in 'law'.",
+   "hint_vi": "Mở như 'aw' trong 'law'."
+  },
+  {
+   "sign": "ô",
+   "word": "cô",
+   "en": "miss, aunt",
+   "hint_en": "A round 'oh'.",
+   "hint_vi": "'ô' tròn môi."
+  },
+  {
+   "sign": "ơ",
+   "word": "ơi",
+   "en": "hey! (calling)",
+   "hint_en": "Like 'u' in 'fur', no r.",
+   "hint_vi": "Như 'u' trong 'fur', không có r."
+  },
+  {
+   "sign": "u",
+   "word": "thu",
+   "en": "autumn",
+   "hint_en": "'oo' with round lips.",
+   "hint_vi": "'u' tròn môi."
+  },
+  {
+   "sign": "ư",
+   "word": "thư",
+   "en": "letter",
+   "hint_en": "'oo' with smiling, flat lips.",
+   "hint_vi": "'u' nhưng môi cười, dẹt."
+  }
+ ],
+ "consonants": [
+  {
+   "sign": "b",
+   "word": "bà",
+   "en": "grandma",
+   "hint_en": "Like 'b', a little softer.",
+   "hint_vi": "Như 'b', nhẹ hơn một chút."
+  },
+  {
+   "sign": "c · k",
+   "word": "cá · kem",
+   "en": "fish · ice cream",
+   "hint_en": "'k' with no puff of air (k before e, ê, i).",
+   "hint_vi": "'k' không bật hơi (viết k trước e, ê, i)."
+  },
+  {
+   "sign": "ch",
+   "word": "cha",
+   "en": "father",
+   "hint_en": "Like 'ch' in 'chop'.",
+   "hint_vi": "Như 'ch' trong 'chop'."
+  },
+  {
+   "sign": "d",
+   "word": "da",
+   "en": "skin",
+   "hint_en": {
+    "north": "Like 'z' in 'zoo'.",
+    "central": "Like 'y' in 'yes'.",
+    "south": "Like 'y' in 'yes'."
+   },
+   "hint_vi": {
+    "north": "Như 'z' trong 'zoo'.",
+    "central": "Như 'y' trong 'yes'.",
+    "south": "Như 'y' trong 'yes'."
+   }
+  },
+  {
+   "sign": "đ",
+   "word": "đi",
+   "en": "to go",
+   "hint_en": "Like 'd' in 'day'.",
+   "hint_vi": "Như 'd' trong 'day'."
+  },
+  {
+   "sign": "g · gh",
+   "word": "gà · ghế",
+   "en": "chicken · chair",
+   "hint_en": "A soft throaty 'g' (gh before e, ê, i).",
+   "hint_vi": "'g' nhẹ trong cổ họng (viết gh trước e, ê, i)."
+  },
+  {
+   "sign": "gi",
+   "word": "gì",
+   "en": "what",
+   "hint_en": {
+    "north": "Like 'z' in 'zoo'.",
+    "central": "Like 'y' in 'yes'.",
+    "south": "Like 'y' in 'yes'."
+   },
+   "hint_vi": {
+    "north": "Như 'z' trong 'zoo'.",
+    "central": "Như 'y' trong 'yes'.",
+    "south": "Như 'y' trong 'yes'."
+   }
+  },
+  {
+   "sign": "h",
+   "word": "hai",
+   "en": "two",
+   "hint_en": "Like 'h' in 'hi'.",
+   "hint_vi": "Như 'h' trong 'hi'."
+  },
+  {
+   "sign": "kh",
+   "word": "khó",
+   "en": "hard",
+   "hint_en": "A soft rasp, like German 'Bach'.",
+   "hint_vi": "Âm khàn nhẹ, như 'ch' trong 'Bach'."
+  },
+  {
+   "sign": "l",
+   "word": "lá",
+   "en": "leaf",
+   "hint_en": "Like 'l' in 'love'.",
+   "hint_vi": "Như 'l' trong 'love'."
+  },
+  {
+   "sign": "m",
+   "word": "mẹ",
+   "en": "mom",
+   "hint_en": "Like 'm'.",
+   "hint_vi": "Như 'm'."
+  },
+  {
+   "sign": "n",
+   "word": "nam",
+   "en": "south; man",
+   "hint_en": "Like 'n'.",
+   "hint_vi": "Như 'n'."
+  },
+  {
+   "sign": "ng · ngh",
+   "word": "ngon · nghe",
+   "en": "delicious · to listen",
+   "hint_en": "'ng' as in 'sing', at the start (ngh before e, ê, i).",
+   "hint_vi": "'ng' như cuối chữ 'sing', đặt ở đầu (viết ngh trước e, ê, i)."
+  },
+  {
+   "sign": "nh",
+   "word": "nhà",
+   "en": "house",
+   "hint_en": "Like 'ny' in 'canyon'.",
+   "hint_vi": "Như 'ny' trong 'canyon'."
+  },
+  {
+   "sign": "p",
+   "word": "pin",
+   "en": "battery",
+   "hint_en": "Like 'p' (mostly in borrowed words).",
+   "hint_vi": "Như 'p' (chủ yếu trong từ mượn)."
+  },
+  {
+   "sign": "ph",
+   "word": "phở",
+   "en": "phở",
+   "hint_en": "Like 'f'.",
+   "hint_vi": "Như 'f'."
+  },
+  {
+   "sign": "qu",
+   "word": "quà",
+   "en": "gift",
+   "hint_en": {
+    "north": "Like 'kw' in 'quick'.",
+    "central": "Like 'w', or 'kw'.",
+    "south": "Like 'w' in 'way'."
+   },
+   "hint_vi": {
+    "north": "Như 'kw' trong 'quick'.",
+    "central": "Như 'w', hoặc 'kw'.",
+    "south": "Như 'w' trong 'way'."
+   }
+  },
+  {
+   "sign": "r",
+   "word": "rau",
+   "en": "vegetables",
+   "hint_en": {
+    "north": "Like 'z' in 'zoo'.",
+    "central": "A rolled or soft 'r'.",
+    "south": "A soft 'r', sometimes like 'g'."
+   },
+   "hint_vi": {
+    "north": "Như 'z' trong 'zoo'.",
+    "central": "'r' rung hoặc nhẹ.",
+    "south": "'r' nhẹ, có khi như 'g'."
+   }
+  },
+  {
+   "sign": "s",
+   "word": "sữa",
+   "en": "milk",
+   "hint_en": {
+    "north": "Like 's'.",
+    "central": "Close to 'sh'.",
+    "south": "Close to 'sh'."
+   },
+   "hint_vi": {
+    "north": "Như 's'.",
+    "central": "Gần với 'sh'.",
+    "south": "Gần với 'sh'."
+   }
+  },
+  {
+   "sign": "t",
+   "word": "tôi",
+   "en": "I, me",
+   "hint_en": "'t' with no puff of air.",
+   "hint_vi": "'t' không bật hơi."
+  },
+  {
+   "sign": "th",
+   "word": "thơ",
+   "en": "poem",
+   "hint_en": "'t' with a puff of air.",
+   "hint_vi": "'t' bật hơi."
+  },
+  {
+   "sign": "tr",
+   "word": "trà",
+   "en": "tea",
+   "hint_en": {
+    "north": "Like 'ch' in 'chop'.",
+    "central": "'ch' with the tongue curled back.",
+    "south": "'ch' with the tongue curled back."
+   },
+   "hint_vi": {
+    "north": "Như 'ch' trong 'chop'.",
+    "central": "'ch' cong lưỡi.",
+    "south": "'ch' cong lưỡi."
+   }
+  },
+  {
+   "sign": "v",
+   "word": "và",
+   "en": "and",
+   "hint_en": {
+    "north": "Like 'v'.",
+    "central": "Like 'v'.",
+    "south": "Often like 'y' in 'yes'."
+   },
+   "hint_vi": {
+    "north": "Như 'v'.",
+    "central": "Như 'v'.",
+    "south": "Thường đọc như 'y' trong 'yes'."
+   }
+  },
+  {
+   "sign": "x",
+   "word": "xe",
+   "en": "motorbike",
+   "hint_en": "Like 's' in 'see'.",
+   "hint_vi": "Như 's' trong 'see'."
+  }
+ ]
+}

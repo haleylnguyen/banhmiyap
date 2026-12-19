@@ -73,14 +73,14 @@ export function shuffle(arr) {
 }
 
 let toastTimer;
-export function toast(msg, kind = 'info') {
+export function toast(msg, kind = 'info', ms = 3200) {
   let box = document.getElementById('toast');
   if (!box) { box = h('div#toast', { role: 'status', 'aria-live': 'polite' }); document.body.appendChild(box); }
   box.className = 'toast show ' + kind;
   box.textContent = '';
   box.append(msg instanceof Node ? msg : document.createTextNode(String(msg)));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { box.className = 'toast'; }, 3200);
+  toastTimer = setTimeout(() => { box.className = 'toast'; }, ms);
 }
 
 export function todayLocal() {

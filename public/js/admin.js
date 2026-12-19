@@ -4,7 +4,7 @@ import { h, clear, put, toast, confirmBox, busy, session as ss, loginName, passw
 import { getLang, tr } from './i18n.js';
 import { REGIONS, rtext, spokenLines, voiceFor, clipKey, availableKeys } from './audio.js';
 
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const KINDS = {
   learn: 'Câu mới / New phrase', meaning: 'Chọn nghĩa / Meaning', listen: 'Nghe – chọn / Listen',
   dialogue: 'Hội thoại mẫu / Dialogue', comprehension: 'Hiểu bài / Comprehension', speak: 'Nói theo / Speak',
@@ -47,6 +47,18 @@ function area(value, rows = 3) { return h('textarea', { rows }, value ?? ''); }
 function num(value, attrs = {}) { return h('input', { type: 'number', value: value ?? 0, ...attrs }); }
 function check(value) { return h('input', { type: 'checkbox', checked: !!value }); }
 function select(options, value) { return h('select', options.map(([v, l]) => h('option', { value: v, selected: String(v) === String(value) }, l))); }
+
+/** A phrase note: the same text for every region, or one per region (an empty region shows no note). */
+function noteInput(value) {
+  const per = value && typeof value === 'object';
+  const ins = REGIONS.map((r) => area(per ? (value[r] || '') : (value || ''), 2));
+  const box = h('div.region-input', REGIONS.map((r, i) => h('div.ri', h('span.ri-tag', RNAME[r]), ins[i])));
+  box.read = () => {
+    const [n, c, s] = ins.map((x) => x.value.trim());
+    return n === c && c === s ? n : { north: n, central: c, south: s };
+  };
+  return box;
+}
 
 /** Three inputs (Bắc / Trung / Nam) → string when all the same, else {north, central, south}. */
 function regionInput(value) {
@@ -285,10 +297,17 @@ function exerciseEditor(ex, lesson, onSaved, opts = {}) {
     Object.assign(read, { title_en: () => te.value.trim(), title_vi: () => tv.value.trim(), lines: () => JSON.parse(json.value) });
   }
   if (['learn', 'pick_vi', 'build'].includes(k)) { const e = text(d.en); parts.push(field(k === 'learn' ? L('English meaning', 'Nghĩa tiếng Anh') : L('English prompt', 'Đề bài tiếng Anh'), e)); read.en = () => e.value.trim(); }
+  if (['learn', 'build'].includes(k)) {
+    const lit = text(d.lit);
+    parts.push(field(L('Word for word (idioms only)', 'Nghĩa đen từng chữ (chỉ cho thành ngữ)'), lit,
+      L('Fill this in for idioms and sayings: then the English above is what it really means.', 'Chỉ điền cho thành ngữ, tục ngữ: khi đó phần tiếng Anh ở trên là nghĩa thật sự.')));
+    read.lit = () => lit.value.trim() || undefined;
+  }
   if (k === 'learn') {
-    const ne = area(d.note_en, 2), nv = area(d.note_vi, 2);
-    parts.push(field('Note (EN)', ne), field('Ghi chú (VI)', nv));
-    read.note_en = () => ne.value.trim(); read.note_vi = () => nv.value.trim();
+    const ne = noteInput(d.note_en), nv = noteInput(d.note_vi);
+    parts.push(field('Note (EN)', ne, L('One note for everyone, or a different note per region (leave a region empty for no note there).', 'Một ghi chú chung, hoặc ghi chú riêng cho từng miền (để trống miền nào thì miền đó không có ghi chú).')),
+      field('Ghi chú (VI)', nv));
+    read.note_en = () => ne.read(); read.note_vi = () => nv.read();
   }
   if (['learn', 'meaning', 'pick_vi', 'listen', 'build', 'speak', 'comprehension'].includes(k)) { const sp = speakerSelect(d.speaker); parts.push(field(L('Speaker (voice)', 'Nhân vật đọc'), sp)); read.speaker = () => sp.value; }
   if (k === 'meaning') { const o = optionsEditor(d.options, d.answer, 'plain'); parts.push(field(L('English options', 'Lựa chọn tiếng Anh'), o)); read._opts = () => o.read(); }
@@ -344,7 +363,7 @@ async function placement() {
   const editorBox = h('div');
   const render = () => {
     clear(box);
-    for (const lv of LEVELS) {
+    for (const lv of LEVELS.filter((l) => l !== 'A0')) { // Starter has no placement questions
       const qs = all.filter((q) => q.level === lv).sort((a, c) => a.position - c.position);
       const kindSel = select(PLACEMENT_KINDS.map((k) => [k, KINDS[k]]), 'meaning');
       put(box, h('section.card', h('h2', lv, h('small.muted', ` · ${qs.length} ` + L('questions (4 recommended; 3 right = pass)', 'câu (nên có 4; đúng 3 câu là qua cấp)'))),
@@ -491,10 +510,11 @@ async function settings() {
 async function users() {
   const q = h('input', { type: 'search', placeholder: L('Search name, email or username', 'Tìm tên, email hoặc tên đăng nhập') });
   const table = h('div.table-wrap');
+  const resetBox = h('div.reset-box');
   const load = async () => {
     const rows = await api.adminUsers(q.value.trim());
     put(clear(table), h('table.users',
-      h('thead', h('tr', [L('Name', 'Tên'), L('Email / username', 'Email / tên đăng nhập'), L('Role', 'Vai trò'), L('Blocked', 'Khoá'), 'XP', L('Lessons', 'Bài'), L('Last active', 'Lần học cuối'), L('Gifts 🥖', 'Bánh mì 🥖'), ''].map((x) => h('th', x)))),
+      h('thead', h('tr', [L('Name', 'Tên'), L('Email / username', 'Email / tên đăng nhập'), L('Role', 'Vai trò'), L('Blocked', 'Khoá'), 'XP', L('Lessons', 'Bài'), L('Last active', 'Lần học cuối'), L('Gifts 🥖', 'Bánh mì 🥖'), L('Password', 'Mật khẩu'), '', ''].map((x) => h('th', x)))),
       h('tbody', rows.map((u) => {
         const role = select([['learner', L('Learner', 'Học viên')], ['admin', 'Admin']], u.role);
         const banned = check(u.banned);
@@ -504,6 +524,11 @@ async function users() {
         };
         return h('tr', h('td', u.display_name), h('td', loginName(u.email)), h('td', role), h('td', banned), h('td', String(u.xp)), h('td', String(u.lessons)), h('td', u.last_active_date || '—'),
           h('td.gifts', h('button.icon-btn', { title: '−1', onclick: gift(-1) }, '−'), count, h('button.btn.small', { title: L('Record a gift', 'Ghi nhận một lần ủng hộ'), onclick: gift(1) }, '+1')),
+          h('td.pw', u.password_login
+            ? [u.must_change_password ? h('span.tag', { title: L('Has a temporary password', 'Đang dùng mật khẩu tạm') }, L('Temporary', 'Tạm')) : null,
+               h('button.btn.small.ghost', { onclick: () => resetForm(u, resetBox, load) }, '🔑 ', L('Reset', 'Đặt lại'))]
+            : h('span.muted', { title: L('Signs in with Google', 'Đăng nhập bằng Google') }, 'Google')),
+          h('td', h('button.btn.small.ghost', { onclick: () => editForm(u, resetBox, load) }, '✏️ ', L('Edit', 'Sửa'))),
           h('td', h('button.btn.small', { onclick: async () => {
             try { await api.adminSetUser(u.id, role.value, banned.checked); toast(L('Saved.', 'Đã lưu.'), 'ok'); } catch (e) { toast(e.message, 'bad'); }
           } }, L('Save', 'Lưu'))));
@@ -511,7 +536,90 @@ async function users() {
   };
   q.addEventListener('input', () => { clearTimeout(q._t); q._t = setTimeout(load, 300); });
   await load();
-  return [addUserForm(load), q, table];
+  return [addUserForm(load), q, resetBox, table];
+}
+
+// Admins decide everything about a learner: XP up or down, streak, freezes, level, accent, name, gifts.
+function editForm(u, box, reload) {
+  const xpDelta = num(0, { step: 10 });
+  const quick = (d) => h('button.btn.small.ghost', { type: 'button', onclick: () => { xpDelta.value = String(Number(xpDelta.value || 0) + d); } }, (d > 0 ? '+' : '−') + Math.abs(d));
+  const streak = num(u.streak ?? 0, { min: 0 });
+  const best = num(u.best_streak ?? u.streak ?? 0, { min: 0 });
+  const freezes = select([[0, '0'], [1, '1'], [2, '2']], u.streak_freezes ?? 0);
+  const level = select(['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((l) => [l, l === 'A0' ? 'Starter (A0)' : l]), u.level || 'A0');
+  const region = select(REGIONS.map((r) => [r, RNAME[r]]), u.region || 'north');
+  const gifts = num(u.supporter_count ?? 0, { min: 0 });
+  const name = text(u.display_name, { maxLength: 40 });
+  const err = h('p.error', { role: 'alert' });
+  put(clear(box), h('section.card.edit-learner',
+    h('h3', '✏️ ', L(`Edit ${u.display_name}`, `Sửa thông tin ${u.display_name}`), ' ', h('code', loginName(u.email))),
+    h('p.muted', L('You decide: every change is saved as soon as you press Save. Added or removed XP also counts in this week\'s leaderboard, and any badge the new numbers reach is given right away.',
+      'Bạn toàn quyền quyết định: bấm Lưu là thay đổi có hiệu lực ngay. XP cộng hoặc trừ cũng tính vào bảng xếp hạng tuần này, và huy hiệu nào đạt mốc mới sẽ được tặng ngay.')),
+    h('div.grid3',
+      field(L(`XP to add or take away (now ${u.xp})`, `XP cộng thêm hoặc trừ bớt (hiện có ${u.xp})`), h('div', xpDelta, h('div.row', quick(-50), quick(-10), quick(10), quick(50), quick(100)))),
+      field(L('Streak (days)', 'Chuỗi ngày'), streak),
+      field(L('Best streak', 'Chuỗi dài nhất'), best)),
+    h('div.grid3',
+      field(L('Streak freezes', 'Vé nghỉ'), freezes),
+      field(L('Level', 'Cấp độ'), level),
+      field(L('Accent', 'Giọng miền'), region)),
+    h('div.grid3', field(L('Display name', 'Tên hiển thị'), name), field(L('Gifts 🥖', 'Bánh mì 🥖'), gifts)),
+    err,
+    h('div.row',
+      h('button.btn', { onclick: async () => {
+        clear(err);
+        try {
+          await api.adminEditLearner(u.id, {
+            xp_delta: Number(xpDelta.value || 0), streak: Number(streak.value), best_streak: Number(best.value), freezes: Number(freezes.value),
+            level: level.value, region: region.value, supporter_count: Number(gifts.value), display_name: name.value.trim(),
+          });
+          toast(L('Saved.', 'Đã lưu.'), 'ok');
+          clear(box);
+          await reload();
+        } catch (e) { err.textContent = e.message; }
+      } }, L('Save', 'Lưu')),
+      h('button.btn.ghost', { onclick: () => clear(box) }, L('Cancel', 'Huỷ')))));
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// A readable temporary password, e.g. "banhmi-k7p2qx".
+function tempPassword() {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789', n = new Uint32Array(6);
+  crypto.getRandomValues(n);
+  return 'banhmi-' + [...n].map((x) => abc[x % abc.length]).join('');
+}
+
+// Set a temporary password for someone who forgot theirs. Admins can never see a password, only replace it.
+function resetForm(u, box, reload) {
+  const pw = passwordField({ autocomplete: 'new-password' });
+  pw.input.value = tempPassword();
+  pw.input.type = 'text';
+  const btn = h('button.btn', { type: 'submit' }, '🔑 ', L('Set temporary password', 'Đặt mật khẩu tạm'));
+  const form = h('form.card.reset-form', { onsubmit: async (e) => {
+    e.preventDefault();
+    const value = pw.input.value;
+    busy(btn, true);
+    try {
+      await api.adminResetPassword(u.id, value);
+      const copy = h('button.btn.small.ghost', { type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(value); toast(L('Copied.', 'Đã sao chép.'), 'ok'); } catch { /* not allowed */ } } }, L('Copy', 'Sao chép'));
+      put(clear(box), h('div.card.reset-done',
+        h('h3', '✅ ', L(`Temporary password set for ${u.display_name}`, `Đã đặt mật khẩu tạm cho ${u.display_name}`)),
+        h('p', L('Sign-in name:', 'Tên đăng nhập:'), ' ', h('code', loginName(u.email))),
+        h('p', L('Temporary password:', 'Mật khẩu tạm:'), ' ', h('code', value), ' ', copy),
+        h('p.muted', L('Send these to them privately. They have been signed out everywhere and will have to choose a new password when they sign in.',
+          'Gửi riêng cho họ nhé. Họ đã bị đăng xuất khỏi mọi thiết bị và sẽ phải chọn mật khẩu mới khi đăng nhập.')),
+        h('button.btn.small', { type: 'button', onclick: () => clear(box) }, L('Done', 'Xong'))));
+      await reload();
+    } catch (ex) { toast(ex.message, 'bad'); } finally { busy(btn, false); }
+  } },
+  h('h3', '🔑 ', L(`Reset the password for ${u.display_name}`, `Đặt lại mật khẩu cho ${u.display_name}`), ' ', h('code', loginName(u.email))),
+  h('p.muted', L('Passwords are stored as one-way hashes, so nobody — admins included — can see the old one. Set a temporary password instead; they must change it at their next sign-in. Before you do, make sure the request really comes from them (for example, ask something only they would know about their account).',
+    'Mật khẩu được lưu dạng mã hoá một chiều nên không ai — kể cả admin — xem được mật khẩu cũ. Bạn đặt một mật khẩu tạm; họ phải đổi ở lần đăng nhập tới. Trước khi đặt, hãy chắc chắn đúng là chính họ yêu cầu (ví dụ hỏi điều chỉ họ biết về tài khoản của mình).')),
+  field(L('Temporary password', 'Mật khẩu tạm'), pw.wrap, L('At least 8 characters.', 'Ít nhất 8 ký tự.')),
+  h('div.row', btn, h('button.btn.ghost', { type: 'button', onclick: () => clear(box) }, L('Cancel', 'Huỷ'))));
+  put(clear(box), form);
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  pw.input.focus();
 }
 
 // Add a learner (or another admin) by hand: name, email or username, a starting password and a role.

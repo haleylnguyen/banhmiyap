@@ -8,7 +8,10 @@ Every lesson follows the same 20–30 minute plan:
 
 Run:  python3 scripts/make-course.py && node scripts/make-seed.mjs
 """
-import json, os, random
+import json, os, random, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dialects import to_region  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 meta = json.load(open(os.path.join(ROOT, "content/source/meta.json"), encoding="utf-8"))
@@ -22,12 +25,20 @@ def R(n, c=None, s=None):
     return n if n == c == s else {"north": n, "central": c, "south": s}
 
 
+def RN(n, c, s):
+    """A phrase note for each region. An empty text means no note for that region (it does not fall back to the North)."""
+    if n == c == s:
+        return n
+    return {"north": n, "central": c, "south": s}
+
+
 def north(v):
     return v if isinstance(v, str) else v["north"]
 
 
-def P(vi, en, sp="lan", note_en="", note_vi=""):
-    return {"vi": vi, "en": en, "speaker": sp, "note_en": note_en, "note_vi": note_vi}
+def P(vi, en, sp="lan", note_en="", note_vi="", lit=""):
+    """A phrase. For idioms and sayings, en is what it really means and lit is the word-for-word reading."""
+    return {"vi": vi, "en": en, "speaker": sp, "note_en": note_en, "note_vi": note_vi, "lit": lit}
 
 
 def Q(q_en, q_vi, options, answer=0):
@@ -53,12 +64,12 @@ LESSONS["greetings"] = dict(xp=30,
   phrases=[
     P("Xin chào.", "Hello.", "lan", "You'll often hear 'Chào anh' or 'Chào chị': hello plus the person's pronoun.", "Người Việt hay nói 'Chào anh', 'Chào chị': lời chào đi kèm cách xưng hô."),
     P("Chào anh.", "Hello (to a man a bit older than you).", "lan"),
-    P(R("Cảm ơn.", "Cảm ơn.", "Cám ơn."), "Thank you.", "lan", "In the South people usually say (and write) 'Cám ơn'.", "Người miền Nam thường nói và viết 'Cám ơn'."),
-    P(R("Không có gì.", "Không có chi.", "Không có gì."), "You're welcome.", "minh", "Central Vietnam says 'chi' for 'gì' (what).", "Miền Trung nói 'chi' thay cho 'gì'."),
+    P(R("Cảm ơn.", "Cảm ơn.", "Cám ơn."), "Thank you.", "lan", RN("", "", "In the South, people usually say (and write) 'Cám ơn'."), RN("", "", "Ở miền Nam, mọi người thường nói và viết 'Cám ơn'.")),
+    P(R("Không có gì.", "Không có chi.", "Không có gì."), "You're welcome.", "minh", RN("", "In Central Vietnam, 'chi' means 'what' (gì).", ""), RN("", "Ở miền Trung, 'chi' nghĩa là 'gì'.", "")),
     P("Xin lỗi.", "Sorry. / Excuse me.", "lan"),
     P("Tạm biệt.", "Goodbye.", "minh"),
     P("Hẹn gặp lại.", "See you later.", "lan"),
-    P(R("Vâng.", "Dạ.", "Dạ."), "Yes (polite).", "lan", "'Vâng' is the classic polite yes in the North; Central and Southern Vietnam say 'dạ'. 'Dạ' is understood everywhere.", "'Vâng' là tiếng 'có' lễ phép của miền Bắc; miền Trung và miền Nam nói 'dạ'. Nói 'dạ' thì ở đâu cũng hiểu."),
+    P(R("Vâng.", "Dạ.", "Dạ."), "Yes (polite).", "lan", RN("'Vâng' is the classic polite 'yes' in the North. You'll also hear 'dạ', which works everywhere.", "'Dạ' is the polite 'yes' here, and it's understood everywhere.", "'Dạ' is the polite 'yes' here, and it's understood everywhere."), RN("'Vâng' là tiếng 'có' lễ phép ở miền Bắc. Bạn cũng sẽ nghe 'dạ', nói ở đâu cũng được.", "'Dạ' là tiếng 'có' lễ phép ở đây, và ở đâu người ta cũng hiểu.", "'Dạ' là tiếng 'có' lễ phép ở đây, và ở đâu người ta cũng hiểu.")),
     P("Bạn khỏe không?", "How are you?", "minh"),
     P(R("Tôi khỏe, cảm ơn.", "Tôi khỏe, cảm ơn.", "Tôi khỏe, cám ơn."), "I'm fine, thank you.", "lan"),
   ],
@@ -117,11 +128,11 @@ LESSONS["pronouns"] = dict(xp=30,
 
 LESSONS["names"] = dict(xp=30,
   phrases=[
-    P(R("Bạn tên gì?", "Bạn tên chi?", "Bạn tên gì?"), "What's your name?", "lan", "Central Vietnam says 'chi' for 'gì' (what).", "Miền Trung nói 'chi' thay cho 'gì'."),
+    P(R("Bạn tên gì?", "Bạn tên chi?", "Bạn tên gì?"), "What's your name?", "lan", RN("", "In Central Vietnam, 'chi' means 'what' (gì).", ""), RN("", "Ở miền Trung, 'chi' nghĩa là 'gì'.", "")),
     P("Tôi tên là Lan.", "My name is Lan.", "lan"),
     P("Còn bạn?", "And you?", "minh"),
     P("Rất vui được gặp bạn.", "Nice to meet you.", "lan"),
-    P(R("Tôi cũng vậy.", "Tôi cũng rứa.", "Tôi cũng vậy."), "Me too.", "minh", "'Rứa' is the Central word for 'vậy / thế' (so, like that).", "'Rứa' là từ miền Trung, nghĩa là 'vậy, thế'."),
+    P(R("Tôi cũng vậy.", "Tôi cũng rứa.", "Tôi cũng vậy."), "Me too.", "minh", RN("", "'Rứa' is the Central word for 'so, like that' (vậy, thế).", ""), RN("", "'Rứa' là từ miền Trung, nghĩa là 'vậy, thế'.", "")),
     P(R("Họ của bạn là gì?", "Họ của bạn là chi?", "Họ của bạn là gì?"), "What's your last name?", "lan"),
     P("Họ của tôi là Nguyễn.", "My last name is Nguyễn.", "minh"),
     P(R("Bạn làm nghề gì?", "Bạn làm nghề chi?", "Bạn làm nghề gì?"), "What do you do (for work)?", "lan"),
@@ -153,7 +164,7 @@ LESSONS["names"] = dict(xp=30,
 
 LESSONS["regions"] = dict(xp=30,
   phrases=[
-    P(R("Đi đâu đấy?", "Đi mô rứa?", "Đi đâu đó?"), "Where are you off to? (a friendly hello)", "mai", "Central Vietnam has its own words: 'mô' = where, 'rứa' = so/like that, 'răng' = why.", "Miền Trung có từ riêng: 'mô' là đâu, 'rứa' là thế, 'răng' là sao."),
+    P(R("Đi đâu đấy?", "Đi mô rứa?", "Đi đâu đó?"), "Where are you off to? (a friendly hello)", "mai", RN("It's really a friendly hello: a simple 'Đi chợ' (going to the market) is plenty as an answer.", "Central Vietnam has its own words: 'mô' = where, 'rứa' = so/like that, 'răng' = why. It's really a friendly hello, so a simple 'Đi chợ' is plenty as an answer.", "It's really a friendly hello: a simple 'Đi chợ' (going to the market) is plenty as an answer."), RN("Thật ra đây là lời chào thân mật: chỉ cần đáp 'Đi chợ' là đủ rồi.", "Miền Trung có từ riêng: 'mô' là đâu, 'rứa' là thế, 'răng' là sao. Đây là lời chào thân mật, chỉ cần đáp 'Đi chợ' là đủ rồi.", "Thật ra đây là lời chào thân mật: chỉ cần đáp 'Đi chợ' là đủ rồi.")),
     P("Tôi đi chợ.", "I'm going to the market.", "lan"),
     P("Tôi đi làm.", "I'm going to work.", "minh"),
     P("Tôi đi chơi.", "I'm going out (for fun).", "nam"),
@@ -225,14 +236,14 @@ LESSONS["numbers"] = dict(xp=30,
 LESSONS["market"] = dict(xp=30,
   phrases=[
     P("Bao nhiêu tiền?", "How much is it?", "lan"),
-    P(R("Cái này bao nhiêu?", "Cái ni bao nhiêu?", "Cái này bao nhiêu?"), "How much is this one?", "mai", "Central Vietnam says 'ni' for 'này' (this).", "Miền Trung nói 'ni' thay cho 'này'."),
-    P(R("mười nghìn đồng", "mười ngàn đồng", "mười ngàn đồng"), "ten thousand đồng", "lan", "Thousand is 'nghìn' in the North and 'ngàn' in Central and Southern Vietnam.", "Miền Bắc nói 'nghìn', miền Trung và miền Nam nói 'ngàn'."),
-    P(R("năm mươi nghìn", "năm mươi ngàn", "năm chục ngàn"), "fifty thousand", "minh", "In the South 'chục' (ten) is often used: 'năm chục ngàn'.", "Miền Nam hay dùng 'chục': 'năm chục ngàn'."),
-    P(R("Đắt quá!", "Mắc quá!", "Mắc quá!"), "Too expensive!", "lan", "Expensive is 'đắt' in the North and 'mắc' in Central and Southern Vietnam.", "Miền Bắc nói 'đắt', miền Trung và miền Nam nói 'mắc'."),
+    P(R("Cái này bao nhiêu?", "Cái ni bao nhiêu?", "Cái này bao nhiêu?"), "How much is this one?", "mai", RN("", "Central Vietnam says 'ni' for 'this' (này).", ""), RN("", "Miền Trung nói 'ni' nghĩa là 'này'.", "")),
+    P(R("mười nghìn đồng", "mười ngàn đồng", "mười ngàn đồng"), "ten thousand đồng", "lan", RN("", "Here, a thousand is 'ngàn'.", "Here, a thousand is 'ngàn'."), RN("", "Ở đây, một nghìn được nói là 'ngàn'.", "Ở đây, một nghìn được nói là 'ngàn'.")),
+    P(R("năm mươi nghìn", "năm mươi ngàn", "năm chục ngàn"), "fifty thousand", "minh", RN("", "", "In the South, 'chục' (ten) is often used: 'năm chục ngàn' is fifty thousand."), RN("", "", "Miền Nam hay dùng 'chục' (mười): 'năm chục ngàn' là năm mươi ngàn.")),
+    P(R("Đắt quá!", "Mắc quá!", "Mắc quá!"), "Too expensive!", "lan", RN("", "'Mắc' means expensive.", "'Mắc' means expensive."), RN("", "'Mắc' nghĩa là đắt.", "'Mắc' nghĩa là đắt.")),
     P("Rẻ quá!", "So cheap!", "minh"),
     P("Bớt cho tôi một chút.", "Can you give me a little discount?", "lan"),
     P("Tôi lấy hai cái.", "I'll take two.", "minh"),
-    P(R("Cho tôi một cân cam.", "Cho tôi một ký cam.", "Cho tôi một ký cam."), "A kilo of oranges, please.", "lan", "A kilo is 'cân' in the North and 'ký' in Central and Southern Vietnam.", "Miền Bắc nói 'cân', miền Trung và miền Nam nói 'ký'."),
+    P(R("Cho tôi một cân cam.", "Cho tôi một ký cam.", "Cho tôi một ký cam."), "A kilo of oranges, please.", "lan", RN("'Cân' here means a kilo (it also means 'to weigh').", "'Ký' means a kilo (from 'kilô').", "'Ký' means a kilo (from 'kilô')."), RN("'Cân' ở đây là một ký (cân cũng có nghĩa là đem cân).", "'Ký' là một ký lô.", "'Ký' là một ký lô.")),
     P("Tôi gửi tiền.", "Here's the money.", "minh"),
   ],
   dialogue=("Mai buys oranges at the market", "Mai mua cam ở chợ", [
@@ -258,8 +269,8 @@ LESSONS["food"] = dict(xp=30,
   phrases=[
     P("phở", "phở — rice noodle soup", "lan"),
     P("bánh mì", "bánh mì — Vietnamese baguette sandwich", "minh"),
-    P(R("Cho tôi một bát phở.", "Cho tôi một tô phở.", "Cho tôi một tô phở."), "One bowl of phở, please.", "lan", "A big bowl is 'bát' in the North and 'tô' in Central and Southern Vietnam.", "Bát lớn: miền Bắc gọi là 'bát', miền Trung và miền Nam gọi là 'tô'."),
-    P(R("Cho tôi một cái bánh mì.", "Cho tôi một ổ bánh mì.", "Cho tôi một ổ bánh mì."), "One bánh mì, please.", "minh", "A loaf is 'cái' in the North and 'ổ' in Central and Southern Vietnam.", "Miền Bắc nói 'cái bánh mì', miền Trung và miền Nam nói 'ổ bánh mì'."),
+    P(R("Cho tôi một bát phở.", "Cho tôi một tô phở.", "Cho tôi một tô phở."), "One bowl of phở, please.", "lan", RN("", "A big bowl of noodle soup is a 'tô'.", "A big bowl of noodle soup is a 'tô'."), RN("", "Bát lớn để ăn phở, bún gọi là 'tô'.", "Bát lớn để ăn phở, bún gọi là 'tô'.")),
+    P(R("Cho tôi một cái bánh mì.", "Cho tôi một ổ bánh mì.", "Cho tôi một ổ bánh mì."), "One bánh mì, please.", "minh", RN("In the North, a bánh mì is counted with 'cái'.", "A bánh mì is counted with 'ổ' (a loaf).", "A bánh mì is counted with 'ổ' (a loaf)."), RN("Ở miền Bắc, bánh mì được đếm bằng 'cái'.", "Bánh mì được đếm bằng 'ổ'.", "Bánh mì được đếm bằng 'ổ'.")),
     P("Tôi muốn ăn phở bò.", "I'd like beef phở.", "lan"),
     P("Không hành.", "No onions.", "minh"),
     P("Ít cay thôi.", "Just a little spicy.", "lan"),
@@ -295,7 +306,7 @@ LESSONS["drinks"] = dict(xp=30,
     P("cà phê sữa đá", "iced coffee with condensed milk", "lan"),
     P("cà phê đen", "black coffee", "minh"),
     P("trà đá", "iced tea (often free with a meal)", "lan"),
-    P(R("một cốc trà đá", "một ly trà đá", "một ly trà đá"), "a glass of iced tea", "minh", "A glass or cup is 'cốc' in the North and 'ly' in Central and Southern Vietnam.", "Miền Bắc gọi là 'cốc', miền Trung và miền Nam gọi là 'ly'."),
+    P(R("một cốc trà đá", "một ly trà đá", "một ly trà đá"), "a glass of iced tea", "minh", RN("", "A glass or cup is a 'ly'.", "A glass or cup is a 'ly'."), RN("", "Cái cốc ở đây gọi là 'ly'.", "Cái cốc ở đây gọi là 'ly'.")),
     P("không đường", "no sugar", "minh"),
     P("ít đá", "light ice", "lan"),
     P("nước cam", "orange juice", "lan"),
@@ -328,8 +339,8 @@ LESSONS["drinks"] = dict(xp=30,
 
 LESSONS["family"] = dict(xp=30,
   phrases=[
-    P(R("bố", "ba", "ba"), "dad", "minh", "Dad is 'bố' in the North and 'ba' in Central and Southern Vietnam.", "Miền Bắc gọi là 'bố', miền Trung và miền Nam gọi là 'ba'."),
-    P(R("mẹ", "mạ", "má"), "mom", "mai", "Mom is 'mẹ' in the North, 'mạ' in parts of Central Vietnam and 'má' in the South.", "Miền Bắc gọi 'mẹ', một số vùng miền Trung gọi 'mạ', miền Nam gọi 'má'."),
+    P(R("bố", "ba", "ba"), "dad", "minh", RN("", "", ""), RN("", "", "")),
+    P(R("mẹ", "mạ", "má"), "mom", "mai", RN("", "'Mạ' means mom in Huế and much of Central Vietnam.", "'Má' means mom in the South."), RN("", "'Mạ' là mẹ, cách gọi ở Huế và nhiều vùng miền Trung.", "'Má' là mẹ, cách gọi ở miền Nam.")),
     P("ông, bà", "grandfather, grandmother", "minh"),
     P("anh trai", "older brother", "mai"),
     P("chị gái", "older sister", "nam"),
@@ -369,7 +380,7 @@ LESSONS["tet"] = dict(xp=35,
     P("Vạn sự như ý!", "May everything go as you wish!", "mai"),
     P("Chúc ông bà sống lâu trăm tuổi!", "(to grandparents) May you live to a hundred!", "mai"),
     P("lì xì", "lucky money in a red envelope", "mai"),
-    P(R("bánh chưng", "bánh tét", "bánh tét"), "sticky rice cake", "mai", "The North makes square bánh chưng; Central and Southern Vietnam roll log-shaped bánh tét.", "Miền Bắc gói bánh chưng vuông; miền Trung và miền Nam gói bánh tét dài."),
+    P(R("bánh chưng", "bánh tét", "bánh tét"), "sticky rice cake", "mai", RN("In the North, families wrap square bánh chưng for Tết.", "Here, families roll log-shaped bánh tét for Tết.", "Here, families roll log-shaped bánh tét for Tết."), RN("Ở miền Bắc, nhà nào cũng gói bánh chưng vuông để đón Tết.", "Ở đây, mọi nhà gói bánh tét dài để đón Tết.", "Ở đây, mọi nhà gói bánh tét dài để đón Tết.")),
     P(R("hoa đào", "hoa mai", "hoa mai"), "Tết blossom (peach in the North, yellow apricot in Central and Southern Vietnam)", "lan"),
     P("mâm ngũ quả", "the five-fruit tray on the family altar", "ong-hung"),
     P("Tết này bạn có về quê không?", "Are you going home for Tết?", "lan"),
@@ -402,9 +413,9 @@ LESSONS["tet"] = dict(xp=35,
 LESSONS["directions"] = dict(xp=35,
   phrases=[
     P("Xin lỗi, cho tôi hỏi một chút.", "Excuse me, may I ask you something?", "lan"),
-    P(R("Chợ ở đâu?", "Chợ ở mô?", "Chợ ở đâu?"), "Where is the market?", "lan", "In Central Vietnam 'đâu' (where) becomes 'mô'.", "Miền Trung nói 'mô' thay cho 'đâu'."),
+    P(R("Chợ ở đâu?", "Chợ ở mô?", "Chợ ở đâu?"), "Where is the market?", "lan", RN("", "In Central Vietnam, 'mô' means 'where' (đâu).", ""), RN("", "Ở miền Trung, 'mô' nghĩa là 'đâu'.", "")),
     P("Đi thẳng.", "Go straight.", "minh"),
-    P(R("Rẽ trái.", "Quẹo trái.", "Quẹo trái."), "Turn left.", "minh", "'Turn' is 'rẽ' in the North; Central and Southern Vietnam say 'quẹo'.", "Miền Bắc nói 'rẽ', miền Trung và miền Nam nói 'quẹo'."),
+    P(R("Rẽ trái.", "Quẹo trái.", "Quẹo trái."), "Turn left.", "minh", RN("", "'Quẹo' means 'turn'.", "'Quẹo' means 'turn'."), RN("", "'Quẹo' nghĩa là 'rẽ'.", "'Quẹo' nghĩa là 'rẽ'.")),
     P(R("Rẽ phải.", "Quẹo phải.", "Quẹo phải."), "Turn right.", "minh"),
     P("ở ngã tư", "at the intersection", "lan"),
     P("ở bên phải", "on the right", "lan"),
@@ -443,7 +454,7 @@ LESSONS["weekend"] = dict(xp=40,
     P("Mình vừa mới về tối qua.", "I just got back last night.", "nam", "'Vừa mới' = just (a moment ago).", "'Vừa mới' nghĩa là mới xảy ra gần đây."),
     P("Hồi đó trời mưa to lắm.", "It was pouring at the time.", "mai"),
     P("Mình đi với mấy người bạn.", "I went with a few friends.", "nam"),
-    P(R("Bọn mình đi bằng xe máy.", "Tụi mình đi bằng xe máy.", "Tụi mình đi bằng xe máy."), "We went by motorbike.", "nam", "'We' (friends) is 'bọn mình' in the North and 'tụi mình' in Central and Southern Vietnam.", "Miền Bắc nói 'bọn mình', miền Trung và miền Nam nói 'tụi mình'."),
+    P(R("Bọn mình đi bằng xe máy.", "Tụi mình đi bằng xe máy.", "Tụi mình đi bằng xe máy."), "We went by motorbike.", "nam", RN("'Bọn mình' is a friendly 'we'.", "'Tụi mình' is a friendly 'we'.", "'Tụi mình' is a friendly 'we'."), RN("'Bọn mình' là 'chúng mình', nói với bạn bè.", "'Tụi mình' là 'chúng mình', nói với bạn bè.", "'Tụi mình' là 'chúng mình', nói với bạn bè.")),
     P("Mệt nhưng vui.", "Tiring but fun.", "mai"),
     P("Chuyến đi vui không?", "Was the trip fun?", "nam"),
     P(R("Lần sau đi cùng nhé!", "Lần sau đi cùng nghe!", "Lần sau đi cùng nha!"), "Come with us next time!", "mai"),
@@ -509,16 +520,16 @@ LESSONS["opinions"] = dict(xp=45,
 # ============================================================== C1
 LESSONS["idioms"] = dict(xp=50,
   phrases=[
-    P("Nước đến chân mới nhảy.", "Only jumping when the water reaches your feet — leaving things to the last minute.", "ba-hoa"),
-    P("Đứng núi này trông núi nọ.", "Standing on one mountain, gazing at the other — the grass is always greener.", "ong-hung"),
-    P("Mất bò mới lo làm chuồng.", "Building the barn after the cow is gone — acting too late.", "ba-hoa"),
-    P("Ăn cháo đá bát.", "Eating the porridge, then kicking the bowl — ungrateful to someone who helped you.", "ong-hung"),
-    P("Một nghề cho chín còn hơn chín nghề.", "Master one trade rather than dabble in nine.", "ba-hoa"),
-    P("Ăn quả nhớ kẻ trồng cây.", "When you eat the fruit, remember who planted the tree.", "ong-hung"),
-    P("Có công mài sắt, có ngày nên kim.", "Grind an iron bar long enough and it becomes a needle — persistence pays.", "ba-hoa"),
-    P("Chậm mà chắc.", "Slow but sure.", "ong-hung"),
-    P("Nói gần nói xa chẳng qua nói thật.", "Beating around the bush is no better than telling the truth.", "ba-hoa"),
-    P("Đi một ngày đàng, học một sàng khôn.", "Travel for a day, gain a basketful of wisdom.", "ong-hung"),
+    P("Nước đến chân mới nhảy.", "Leaving things to the last minute.", "ba-hoa", lit="Only jumping when the water reaches your feet."),
+    P("Đứng núi này trông núi nọ.", "Never happy with what you have; the grass is always greener.", "ong-hung", lit="Standing on this mountain, gazing at that one."),
+    P("Mất bò mới lo làm chuồng.", "Acting too late, after the damage is done.", "ba-hoa", lit="Building the barn only after the cow is gone."),
+    P("Ăn cháo đá bát.", "Being ungrateful to someone who helped you.", "ong-hung", lit="Eating the porridge, then kicking the bowl."),
+    P("Một nghề cho chín còn hơn chín nghề.", "It's better to master one skill than to dabble in many.", "ba-hoa", lit="One trade done well beats nine trades."),
+    P("Ăn quả nhớ kẻ trồng cây.", "Be grateful to the people who made your good fortune possible.", "ong-hung", lit="When you eat the fruit, remember who planted the tree."),
+    P("Có công mài sắt, có ngày nên kim.", "Keep at it and you'll get there; persistence pays off.", "ba-hoa", lit="Grind an iron bar long enough and one day it becomes a needle."),
+    P("Chậm mà chắc.", "Going slowly and carefully gets the job done right.", "ong-hung", lit="Slow but sure."),
+    P("Nói gần nói xa chẳng qua nói thật.", "Don't beat around the bush; just tell the truth.", "ba-hoa", lit="Talking around it, near and far, is no better than telling the truth."),
+    P("Đi một ngày đàng, học một sàng khôn.", "Traveling teaches you a lot.", "ong-hung", lit="Travel for a day, gain a basketful of wisdom."),
   ],
   dialogue=("Nam asks his grandmother for advice", "Nam xin bà lời khuyên", [
     ("nam", "Bà ơi, cháu muốn bỏ việc để học một nghề khác.", "Grandma, I want to quit my job and learn a different trade."),
@@ -543,16 +554,16 @@ LESSONS["idioms"] = dict(xp=50,
 # ============================================================== C2
 LESSONS["cadao"] = dict(xp=55,
   phrases=[
-    P("Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra.", "A father's merit is like Mount Thái Sơn; a mother's love is like water flowing from the spring.", "ba-hoa", "A lục bát couplet (6 + 8 syllables) that every Vietnamese child learns.", "Câu lục bát (6 + 8 chữ) mà trẻ em Việt Nam nào cũng thuộc."),
-    P("Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.", "Gourd, care for the squash: different kinds, one trellis — people of one land should look after each other.", "ong-hung"),
-    P("Nhiễu điều phủ lấy giá gương, người trong một nước phải thương nhau cùng.", "Red silk covers the mirror stand; people of one country must love one another.", "ba-hoa"),
-    P("Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.", "One tree can't make a hill; three trees together make a high mountain — unity is strength.", "ong-hung"),
-    P("Uống nước nhớ nguồn.", "When you drink water, remember its source — be grateful.", "ba-hoa"),
-    P("Ăn quả nhớ kẻ trồng cây.", "When you eat the fruit, remember who planted the tree.", "ong-hung"),
-    P("Không thầy đố mày làm nên.", "Without a teacher, you'd never make it.", "ong-hung"),
-    P("Lời chào cao hơn mâm cỗ.", "A greeting is worth more than a feast.", "ba-hoa"),
-    P("Thương người như thể thương thân.", "Love others as you love yourself.", "ba-hoa"),
-    P("Học ăn, học nói, học gói, học mở.", "Learn how to eat, to speak, to wrap and to unwrap — learn good manners in everything.", "ong-hung"),
+    P("Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra.", "Parents' love and sacrifice are endless, so be grateful to them.", "ba-hoa", "A lục bát couplet (6 + 8 syllables) that every Vietnamese child learns.", "Câu lục bát (6 + 8 chữ) mà trẻ em Việt Nam nào cũng thuộc.", lit="A father's merit is like Mount Thái Sơn; a mother's love is like water flowing from the spring."),
+    P("Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.", "People of one land should look after each other.", "ong-hung", "This is the 'đồng bào' spirit in a song: gourd and squash are different plants, yet they share one trellis, just as Vietnamese people from every region share one homeland and look after each other like siblings.", "Đây chính là tinh thần 'đồng bào' trong câu hát: bầu và bí khác giống mà chung một giàn, như người Việt mọi miền chung một quê hương, thương nhau như anh em một nhà.", lit="Gourd, care for the squash: you're different kinds, but you share one trellis."),
+    P("Nhiễu điều phủ lấy giá gương, người trong một nước phải thương nhau cùng.", "People of the same country should protect and care for each other.", "ba-hoa", "Red silk wraps the mirror stand to keep it safe, and people of one country protect each other the same way. Vietnamese call each other 'đồng bào', born of the same mother, and this verse comes back every time the whole country joins hands to help people through hard times.", "Tấm nhiễu đỏ phủ lấy giá gương để giữ gìn, người trong một nước cũng che chở cho nhau như thế. Người Việt gọi nhau là 'đồng bào', cùng một mẹ sinh ra, và câu ca dao này lại vang lên mỗi khi cả nước chung tay giúp đỡ người gặp hoạn nạn.", lit="Red silk covers the mirror stand; people of one country must love one another."),
+    P("Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.", "Unity is strength: together we can do what no one can do alone.", "ong-hung", lit="One tree can't make a hill; three trees together make a high mountain."),
+    P("Uống nước nhớ nguồn.", "Be grateful for where your blessings come from.", "ba-hoa", lit="When you drink water, remember its source."),
+    P("Ăn quả nhớ kẻ trồng cây.", "Be grateful to the people who made your good fortune possible.", "ong-hung", lit="When you eat the fruit, remember who planted the tree."),
+    P("Không thầy đố mày làm nên.", "No one succeeds without a teacher, so respect your teachers.", "ong-hung", lit="Without a teacher, I dare you to make it."),
+    P("Lời chào cao hơn mâm cỗ.", "Good manners matter more than fancy food or gifts.", "ba-hoa", lit="A greeting is worth more than a tray of feast food."),
+    P("Thương người như thể thương thân.", "Love others as you love yourself.", "ba-hoa", lit="Love people as if you were loving your own body."),
+    P("Học ăn, học nói, học gói, học mở.", "Learn good manners in everything you do.", "ong-hung", lit="Learn to eat, learn to speak, learn to wrap, learn to unwrap."),
   ],
   dialogue=("A Teachers' Day reunion", "Buổi họp lớp ngày Nhà giáo", [
     ("lan", "Nhân ngày Nhà giáo Việt Nam, em xin chúc thầy luôn mạnh khoẻ.", "On Vietnamese Teachers' Day, I wish you good health, teacher."),
@@ -635,6 +646,7 @@ def CARD(emoji, title_en, title_vi, body_en, body_vi, stamp):
 
 
 UNITS_MORE = []
+STARTER = {}
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(ROOT, "content/source/lessons", "*.py"))):
     exec(compile(open(_f, encoding="utf-8").read(), _f, "exec"))
@@ -645,7 +657,7 @@ for _u in UNITS_MORE:
     else:
         meta["units"].append(_u)
         _by_code[_u["code"]] = _u
-_order = {lv: i for i, lv in enumerate(["A1", "A2", "B1", "B2", "C1", "C2"])}
+_order = {lv: i for i, lv in enumerate(["A0", "A1", "A2", "B1", "B2", "C1", "C2"])}
 meta["units"].sort(key=lambda u: (_order[u["level"]], int(u["code"].split("-")[1])))
 
 
@@ -662,7 +674,64 @@ def other(items, i, k, rnd):
     return idx[:k]
 
 
+# How much each lesson's wording follows the learner's region (see scripts/dialects.py).
+REGION_MODE = {
+    # fixed sayings, poems, wordplay and lessons about one particular dialect: words stay exactly as written
+    **{k: "fixed" for k in ["idioms", "proverbs", "cadao", "kieu", "noilai", "hanviet", "centralvoice",
+                            "mekongvoice", "nghetinh", "slang", "untranslatable"]},
+    # formal speech is much the same everywhere: only "vâng" becomes "dạ"
+    **{k: "formal" for k in ["paperwork", "news", "presentation", "debate", "emcee", "weddingspeech", "condolences",
+                             "legend", "meeting", "negotiate", "deal", "interview", "progress", "feedbackup"]},
+}
+
+
+def regional(value, mode):
+    """A Vietnamese line for each region: keeps any region text the lesson gives, fills the rest in from the North."""
+    n = north(value)
+    have = value if isinstance(value, dict) else {}
+    c = have.get("central") if have.get("central") and have.get("central") != n else to_region(n, "central", mode)
+    s = have.get("south") if have.get("south") and have.get("south") != n else to_region(n, "south", mode)
+    return R(n, c, s)
+
+
+def regionalize(e, mode):
+    """Gives every spoken line of an exercise its Central and Southern wording."""
+    d = e["data"]
+    k = e["kind"]
+    if k in ("learn", "meaning", "speak", "build") or (k == "comprehension" and d.get("vi")):
+        d["vi"] = regional(d["vi"], mode)
+    if k in ("pick_vi", "listen"):
+        d["options"] = [regional(o, mode) for o in d["options"]]
+    if k == "build":
+        target = {r: set(w.strip(".,!?…;:\"“”").lower() for w in rtext(d["vi"], r).split()) for r in ("north", "central", "south")}
+        extra = []
+        for w in d.get("extra", []):
+            rw = regional(w, mode)
+            # a wrong word must never be one of the right ones in any region
+            if any(rtext(rw, r).lower() in target[r] for r in target):
+                rw = north(w) if not any(north(w).lower() in target[r] for r in target) else w
+            extra.append(rw)
+        d["extra"] = extra
+    if k == "dialogue":
+        for line in d["lines"]:
+            line["vi"] = regional(line["vi"], mode)
+    if k == "roleplay":
+        for t in d["turns"]:
+            t["npc"]["vi"] = regional(t["npc"]["vi"], mode)
+            for o in t["options"]:
+                o["vi"] = regional(o["vi"], mode)
+
+
+def rtext(v, region):
+    return v if isinstance(v, str) else (v.get(region) or v["north"])
+
+
 def build_lesson(key, spec, header):
+    if spec.get("custom"):  # Starter lessons are written out exercise by exercise (content/source/lessons/a0.py)
+        ex = json.loads(json.dumps(STARTER[key]["exercises"]))
+        c = culture_for(key, spec)
+        ex.append({"kind": "culture_quiz", "data": {**c["quiz"], "part": 5}})
+        return {**header, "xp": spec["xp"], "exercises": ex, "card": c["card"]}
     rnd = random.Random("banhmiyap:" + key)
     ph = spec["phrases"]
     ex = []
@@ -676,6 +745,8 @@ def build_lesson(key, spec, header):
         d = {"vi": p["vi"], "en": p["en"], "speaker": p["speaker"]}
         if p["note_en"]:
             d["note_en"], d["note_vi"] = p["note_en"], p["note_vi"]
+        if p.get("lit"):
+            d["lit"] = p["lit"]
         add("learn", 1, **d)
         if i % 2 == 1:
             if (i // 2) % 2 == 0:
@@ -701,8 +772,13 @@ def build_lesson(key, spec, header):
         add("speak", 3, vi=p["vi"], en=p["en"], speaker=p["speaker"])
 
     # Part 4 — practice
+    sayings = {north(p["vi"]): p for p in ph if p.get("lit")}
     for en, vi, extra, sp in spec["builds"]:
-        add("build", 4, en=en, vi=vi, extra=extra, speaker=sp)
+        p = sayings.get(north(vi))
+        if p:  # an idiom: show what it really means and the word-for-word reading
+            add("build", 4, en=p["en"], lit=p["lit"], vi=vi, extra=extra, speaker=sp)
+        else:
+            add("build", 4, en=en, vi=vi, extra=extra, speaker=sp)
     picks = [i for i in range(len(ph)) if i not in spec["speak"]][:3] or [0, 1, 2]
     for i in picks:
         p = ph[i]
@@ -723,6 +799,9 @@ def build_lesson(key, spec, header):
     if rp:
         add("roleplay", 5, **rp)
     add("culture_quiz", 5, **c["quiz"])
+    mode = REGION_MODE.get(key, "casual")
+    for e in ex:
+        regionalize(e, mode)
     return {**header, "xp": spec["xp"], "exercises": ex, "card": c["card"]}
 
 

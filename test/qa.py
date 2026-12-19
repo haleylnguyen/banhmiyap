@@ -14,6 +14,7 @@ from playwright.async_api import async_playwright
 ARGS = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 BASE = ARGS.get("base", "http://localhost:8787/")
 ONLY = ARGS.get("only", "all")
+USER = ARGS.get("user", "learner@example.com")  # central@… or south@… sign in with that accent (preview only)
 ROOT = Path(__file__).resolve().parents[1]
 COURSE = json.loads((ROOT / "content" / "course.json").read_text(encoding="utf-8"))
 LESSONS = [l["key"] for u in COURSE["units"] for l in u["lessons"]]
@@ -22,7 +23,7 @@ if ARGS.get("keys"):
 
 CHECK = """() => {
   const txt = document.body.innerText;
-  const bad = [...new Set(txt.match(/\\b(null|undefined|NaN)\\b|\\[object Object\\]/g) || [])];
+  const bad = [...new Set([...(txt.match(/\\b(null|undefined|NaN)\\b|\\[object Object\\]/g) || []), ...(txt.match(/\\b[a-z]{2,}(?:_[a-z0-9]{2,})+\\b/g) || [])])];
   const W = document.documentElement.clientWidth;
   const overflow = document.documentElement.scrollWidth > W + 1;
   const wide = overflow ? [...document.querySelectorAll('body *')].filter((e) => {
@@ -114,9 +115,15 @@ async def run(width, height, label):
 
 async def visitor_part(page, label, errors, visit):
         # Visitor
-        for r in ["#/", "#/about", "#/support", "#/mailbox", "#/mailbox/lesson/Lesson%20A1-1.1", "#/login", "#/signup", "#/game/accent"]:
+        for r in ["#/", "#/about", "#/support", "#/mailbox", "#/mailbox/lesson/Lesson%20A1-1.1", "#/login", "#/signup", "#/game/accent", "#/sounds"]:
             await visit(r)
         await page.goto(BASE + "privacy.html"); await check(page, f"{label} privacy", errors)
+        # The first trial lesson asks for an accent: check the pop-up, then skip it (an accent is picked at random).
+        await page.goto(BASE + "?mock#/"); await page.wait_for_timeout(600)
+        await page.evaluate("localStorage.removeItem('bmy.region')")
+        await page.goto(BASE + "?mock#/demo/beginner"); await page.wait_for_timeout(700)
+        await check(page, f"{label} accent pop-up", errors)
+        await page.click(".accent-modal .btn.ghost"); await page.wait_for_timeout(300)
         for which in ("beginner", "advanced"):
             await page.goto(BASE + "?mock#/demo/" + which); await page.wait_for_timeout(700)
             await play(page, f"{label} demo/{which}", errors)
@@ -147,7 +154,7 @@ async def visitor_part(page, label, errors, visit):
 async def learner_part(page, label, errors, visit):
         # Learner
         await page.goto(BASE + "?mock#/login"); await page.wait_for_timeout(600)
-        await page.fill("input[autocomplete=username]", "learner@example.com"); await page.fill("input[autocomplete=current-password]", "password123")
+        await page.fill("input[autocomplete=username]", USER); await page.fill("input[autocomplete=current-password]", "password123")
         await page.click("form button[type=submit]"); await page.wait_for_timeout(1000)
         if ONLY in ("all", "pages"):
             for r in ["#/learn", "#/culture", "#/leaderboard", "#/profile", "#/game/accent"]:

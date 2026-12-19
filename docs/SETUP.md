@@ -36,10 +36,15 @@ Các bước có ký hiệu 🔐 là bước bạn phải tự đăng nhập ho�
    - Gói: **Free**
 3. Mở **SQL Editor**:
    - Dán toàn bộ nội dung `supabase/migrations/001_schema.sql` rồi bấm **Run**.
-   - Sau đó làm tương tự với `supabase/migrations/002_seed.sql` (15 bài học, bài kiểm tra đầu vào, nhân vật, huy hiệu, nội dung About me).
-   - Cuối cùng chạy `supabase/migrations/003_mailbox.sql` (hộp thư góp ý).
+   - Sau đó làm tương tự với `supabase/migrations/002_seed.sql` (76 bài học: 6 bài Làm quen + 70 bài A1–C2, bài kiểm tra đầu vào, nhân vật, huy hiệu, nội dung About me).
+   - Rồi chạy lần lượt các file còn lại trong `supabase/migrations/`: `003_mailbox.sql` (hộp thư góp ý), `004_admin_users.sql`
+     (admin tạo tài khoản), `005_english_fixes.sql` (sửa tiếng Anh), `006_passwords.sql` (mật khẩu tạm và đổi mật khẩu),
+     `007_lesson_updates.sql` (cấp Làm quen cho người mới tinh, nghĩa đen và nghĩa thật của thành ngữ, lời bài học theo từng miền, huy hiệu ghi "Đã tặng Haley…"), `008_admin_edit_learner.sql` (admin sửa XP, chuỗi ngày, vé nghỉ,
+     cấp độ, giọng miền, tên, số lần tặng của người học).
 4. **Authentication → Sign In / Providers**:
    - **Email**: bật. **Tắt "Confirm email"**. Gói miễn phí không gửi email được cho người lạ, nên người học đăng ký xong là vào học luôn.
+     Người học đăng ký được bằng email **hoặc tên đăng nhập** (không cần email thật); tên đăng nhập được lưu dạng
+     `ten-dang-nhap@banhmiyap.pages.dev`, nhưng trên web chỉ hiện tên đăng nhập.
    - **Google**: bật ở bước 3 bên dưới.
 5. **Authentication → URL Configuration** (làm sau khi có địa chỉ web ở bước 4):
    - **Site URL** = `https://banhmiyap.pages.dev`
@@ -124,12 +129,19 @@ Từ giờ, mỗi lần repo có thay đổi (kể cả giọng đọc mới), C
   - Dán link **PayPal.me**.
   - Viết trang **About me** (song ngữ).
   - Chọn 2 bài học thử.
-- **Người dùng**: khi có người tặng bánh mì qua PayPal, tìm email họ ghi trong lời nhắn rồi bấm **+1**. Huy hiệu, nhân bánh hiếm và tên trên tường cảm ơn tự cập nhật.
+- **Người dùng**: khi có người tặng bánh mì qua PayPal, tìm email hoặc tên đăng nhập họ ghi trong lời nhắn rồi bấm **+1**. Huy hiệu, nhân bánh hiếm và tên trên tường cảm ơn tự cập nhật.
+- **Sửa người học** (Người dùng → ✏️ Sửa): bạn toàn quyền cộng/trừ XP (tính luôn vào bảng xếp hạng tuần), đặt chuỗi ngày, chuỗi dài nhất,
+  vé nghỉ (0–2), cấp độ, giọng miền, tên hiển thị, số lần tặng. Huy hiệu đạt mốc mới được tặng ngay.
+- **Quên mật khẩu**: người học bấm "Quên mật khẩu?" ở trang Đăng nhập để nhắn bạn qua Hộp thư (kèm tên đăng nhập và cách liên lạc).
+  Bạn kiểm tra đúng là chủ tài khoản, rồi vào **Người dùng → 🔑 Đặt lại** để đặt mật khẩu tạm và gửi riêng cho họ. Họ bị đăng xuất
+  khỏi mọi máy, và lần đăng nhập sau phải tự chọn mật khẩu mới. Không ai xem được mật khẩu (kể cả admin): mật khẩu chỉ được lưu
+  dưới dạng mã hoá một chiều.
 - **Tình trạng giọng**: xem câu nào còn chờ giọng đọc.
 
 ## Những giới hạn cần biết (vì miễn phí)
 
-- **Mật khẩu:** không có email đặt lại mật khẩu (cần máy chủ gửi mail và tên miền riêng). Người học nên dùng nút Google.
+- **Mật khẩu:** web không tự gửi email đặt lại mật khẩu (cần máy chủ gửi mail và tên miền riêng). Thay vào đó admin đặt mật khẩu
+  tạm (xem mục 7). Người học vẫn đổi được mật khẩu bất cứ lúc nào trong Hồ sơ → Mật khẩu.
 - **Supabase tạm dừng** project sau 1 tuần không có hoạt động. Tác vụ giọng đọc chạy hằng đêm đã giữ cho project hoạt động.
 - **Giọng câu mới không có ngay:** câu mới có giọng sau lượt tạo giọng tiếp theo (mỗi đêm, hoặc bấm chạy tay).
 - **Miền Trung** chỉ có 1 giọng nữ và 1 giọng nam trong VieNeu-TTS.
