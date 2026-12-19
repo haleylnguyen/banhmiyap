@@ -201,8 +201,7 @@ p .bi .bi-s, li .bi .bi-s, .lead .bi-s, .note .bi-s { font-size: .9em; margin-to
 }
 
 /* Thank-you + gift bar at the top of every page ------------------------------ */
-.gift-strip { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 8px; margin-top: 6px; border-radius: 16px; background: var(--peach); border: 1px solid #fbdcc8; }
-.gift-strip .mascot-img { width: 56px; flex: 0 0 auto; }
+.gift-strip { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 16px; margin-top: 6px; border-radius: 16px; background: var(--peach); border: 1px solid #fbdcc8; }
 .gift-thanks { flex: 1 1 auto; font-weight: 700; line-height: 1.25; }
 .gift-thanks .bi-s { font-weight: 400; }
 .gift-btn { flex: 0 0 auto; }
@@ -215,8 +214,7 @@ p .bi .bi-s, li .bi .bi-s, .lead .bi-s, .note .bi-s { font-size: .9em; margin-to
   .topbar .row { flex-wrap: nowrap; gap: 4px; }
   .topbar .row .chip, .topbar .row .btn.small { min-height: 36px; padding: 2px 10px; font-size: .8rem; }
   .topbar .brand span { display: none; }
-  .gift-strip { gap: 8px; padding: 4px 6px 4px 4px; margin-top: 4px; }
-  .gift-strip .mascot-img { width: 38px; }
+  .gift-strip { gap: 8px; padding: 4px 6px 4px 12px; margin-top: 4px; }
   .gift-thanks { font-size: .8rem; }
   .gift-btn { min-height: 38px; padding: 4px 10px; font-size: .82rem; }
 }
