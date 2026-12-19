@@ -308,6 +308,13 @@ input[type=text], input[type=email], input[type=password], input[type=number], i
 input:focus, select:focus, textarea:focus { border-color: var(--teal-deep); outline: none; box-shadow: 0 0 0 4px var(--teal-soft); }
 textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
 label.check { flex-direction: row; align-items: center; gap: 10px; font-weight: 600; }
+/* Password box with a show / hide eye button */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 54px; }
+.pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; transition: background 160ms, color 160ms; }
+.pw-toggle:hover { background: var(--teal-soft); color: var(--teal-deep); }
+.pw-toggle:focus-visible { outline: 3px solid var(--teal-deep); outline-offset: 1px; }
+.pw-toggle svg { width: 22px; height: 22px; }
 label.check input { width: 22px; height: 22px; accent-color: var(--teal-deep); }
 .btn.google { --b-bg: var(--white); --b-fg: var(--ink); --b-edge: var(--line-strong); --b-glow: rgba(89, 59, 43, .06); border: 1.5px solid var(--line-strong); }
 .google .g { font: 800 1.2rem var(--display); color: #4285f4; margin-right: 4px; }
