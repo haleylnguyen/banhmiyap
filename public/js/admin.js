@@ -34,7 +34,7 @@ export async function adminView(c) {
   c.frame([h('h1', '🛠️ ' + L('Admin', 'Quản trị')), nav, body]);
   try {
     const view = { overview, content, lesson: lessonEditor, placement, characters, voices, badges, mailbox, settings, users }[tab] || overview;
-    clear(body).append(...[].concat(await view(c.parts[2])));
+    clear(body).append(...[].concat(await view(c.parts[2])).filter((x) => x != null && x !== false));
   } catch (e) {
     clear(body).append(h('p.error', e.message));
   }
